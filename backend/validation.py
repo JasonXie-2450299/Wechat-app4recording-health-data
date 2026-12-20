@@ -69,7 +69,7 @@ def record(body, has_photo):
         require(data, "请至少记录一项血脂")
     elif kind == "renal":
         # 肌酐和尿酸用 μmol/L，eGFR 用 mL/min/1.73m²。只保存化验单上实际填写的值。
-        require(src, "请至少记录一项血肌酐、eGFR 或尿酸")
+        require(src, "血肌酐、eGFR 和尿酸请至少填写一项")
         for key in src:
             require(key in ("creatinine", "egfr", "uricAcid"), "仅可填写血肌酐、eGFR 和尿酸")
             number(key, 0, 99999)

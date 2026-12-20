@@ -133,7 +133,24 @@ test('药盒照片仅本人和已绑定医生可见，解绑后立即失效，�
   await assert.rejects(api.photo(record.id))
 })
 
-test('五类数据校验、照片单独留档、排序分页与返回值隔离', async () => {
+test('肾功能按化验单记录，不混用单位或自动补数，兼容零值与小数', async () => {
+  const api = start('p3')
+  const { makeRecord, describe } = require('../miniprogram/pages/entry/metrics')
+  const renal = values => makeRecord('renal', values, recordedAt, false)
+  for (const values of [{}, { egfr: '' }, { uricAcid: 'NaN' }, { creatinine: '-1' }, { egfr: '100000' }]) {
+    assert.throws(() => renal(values))
+  }
+  const one = renal({ creatinine: '82.5', uricAcid: '', note: '复查' })
+  assert.deepEqual(one.data, { creatinine: 82.5 })
+  assert.equal(describe(one), '血肌酐 82.5 μmol/L')
+  const all = renal({ creatinine: '82.5', egfr: '76.3', uricAcid: '0' })
+  assert.equal(describe(all), '血肌酐 82.5 μmol/L · eGFR 76.3 mL/min/1.73m² · 尿酸 0 μmol/L')
+  const saved = await api.createRecord(all)
+  assert.deepEqual(saved.data, all.data)
+  assert.deepEqual(await api.get('/records'), [saved])
+})
+
+test('其他记录校验、照片单独留档、排序分页与返回值隔离', async () => {
   const api = start('p3')
   const add = (type, data, photo) => api.createRecord({ type, data, recordedAt }, photo)
   await assert.rejects(add('pressure', { sys: 80, dia: 110 }))

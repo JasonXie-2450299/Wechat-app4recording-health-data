@@ -251,6 +251,8 @@ function seed() {
     put('07:15', 'glucose', { value: [5.5, 5.6, 5.4, 5.7, 5.9, 5.5, 5.8, 5.6][i], period: '空腹' })
     put('08:00', 'medicine', { name: '示例降压药', dose: 1, unit: '片', category: '降压' })
     if (i === 3) put('09:05', 'lipid', { tc: 4.6, tg: 1.3, ldl: 2.5, hdl: 1.4 })
+    if (i === 6) put('09:15', 'renal', { creatinine: 82, egfr: 68.3, uricAcid: 345 })
+    if (i === 3) put('09:15', 'renal', { creatinine: 79.5, egfr: 71, uricAcid: 323 })
     if (i === 2) put('10:00', 'glucose', { value: 7.3, period: '餐后' })
     if (i === 1) put('21:15', 'glucose', { value: 6.2, period: '睡前' })
     put('19:30', 'symptom', i > 1 ? { change: '改善', detail: '散步后的疲劳感减轻了。' } : { change: '无不适' })

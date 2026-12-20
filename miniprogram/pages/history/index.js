@@ -1,6 +1,6 @@
 const api = require('../../lib/api')
-const { types, names, periods, fields, beijingTime } = require('../entry/metrics')
-const { summarize, trend, groupByDate } = require('./report')
+const { types, names, periods, beijingTime } = require('../entry/metrics')
+const { summarize, trend, metricOptions, groupByDate } = require('./report')
 
 const ranges = [{ days: 7, name: '近 7 天' }, { days: 30, name: '近 30 天' }, { days: 0, name: '全部时间' }]
 const filters = [{ key: 'all', name: '全部' }].concat(types.map(key => ({ key, name: names[key] })))
@@ -14,7 +14,7 @@ function alertError(err) {
 Page({
   data: {
     large: false, readOnly: false, name: '', loading: true, error: '', ranges, filters, days: 30, type: 'all',
-    periodOptions: ['全部时段'].concat(periods), periodIndex: 0, lipidOptions: [], lipidIndex: 0,
+    periodOptions: ['全部时段'].concat(periods), periodIndex: 0, metricOptions: [], metricIndex: 0,
     summary: [], graph: null, groups: [], total: 0, page: 1, pageCount: 1
   },
 
@@ -41,7 +41,7 @@ Page({
     // 离开后丢弃病历视图，再次进入时从服务端重新核实权限。
     this.loadId++
     this.records = []
-    this.setData({ groups: [], graph: null, summary: [], total: 0, name: '', loading: true })
+    this.setData({ groups: [], graph: null, summary: [], metricOptions: [], total: 0, name: '', loading: true })
   },
   onUnload() { this.loadId++ },
   onPullDownRefresh() { this.refresh().finally(() => wx.stopPullDownRefresh()) },
@@ -73,23 +73,24 @@ Page({
     } catch (err) {
       if (requestId !== this.loadId) return
       this.records = []
-      this.setData({ groups: [], graph: null, summary: [], total: 0, name: '', loading: false, error: err.message || '记录加载失败' })
+      this.setData({ groups: [], graph: null, summary: [], metricOptions: [], total: 0, name: '', loading: false, error: err.message || '记录加载失败' })
     }
   },
 
   updateReport() {
-    const { type, periodOptions, periodIndex, lipidIndex } = this.data
+    const { type, periodOptions, periodIndex } = this.data
     let rows = type === 'all' ? this.records : this.records.filter(row => row.type === type)
     if (type === 'glucose' && periodIndex) rows = rows.filter(row => row.data.period === periodOptions[periodIndex])
-    const lipidOptions = type === 'lipid'
-      ? fields.lipid.filter(field => rows.some(row => row.data[field.key] != null)) : []
-    const index = lipidOptions[lipidIndex] ? lipidIndex : 0
-    const graph = trend(type, rows, (lipidOptions[index] || {}).key)
+    const options = metricOptions(type, rows)
+    // 数据范围变化后，同一指标可能换了下标，也可能已不在结果内。
+    const index = Math.max(0, options.findIndex(item => item.key === this.metricKey))
+    this.metricKey = options.length ? options[index].key : ''
+    const graph = trend(type, rows, this.metricKey)
     const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
     const page = Math.min(this.data.page, pageCount)
     const groups = groupByDate(rows.slice((page - 1) * pageSize, page * pageSize))
     this.setData({
-      groups, page, pageCount, total: rows.length, graph, lipidOptions, lipidIndex: index, loading: false,
+      groups, page, pageCount, total: rows.length, graph, metricOptions: options, metricIndex: index, loading: false,
       summary: graph ? [] : summarize(rows)
     })
   },
@@ -97,17 +98,26 @@ Page({
   setRange(event) {
     const days = Number(event.currentTarget.dataset.days)
     if (days === this.data.days) return
-    this.setData({ days, page: 1, periodIndex: 0, lipidIndex: 0 })
+    this.setData({ days, page: 1, periodIndex: 0 })
     this.refresh()
   },
 
   setType(event) {
-    this.setData({ type: event.currentTarget.dataset.type, page: 1, periodIndex: 0, lipidIndex: 0 })
+    this.metricKey = ''
+    this.setData({ type: event.currentTarget.dataset.type, page: 1, periodIndex: 0 })
     if (!this.data.loading && !this.data.error) this.updateReport()
   },
 
   setMetric(event) {
-    this.setData({ [event.currentTarget.dataset.key]: Number(event.detail.value), page: 1 })
+    const index = Number(event.detail.value)
+    if (event.currentTarget.dataset.key === 'metricIndex') {
+      const selected = this.data.metricOptions[index]
+      if (!selected) return
+      this.metricKey = selected.key
+    } else {
+      this.setData({ periodIndex: index })
+    }
+    this.setData({ page: 1 })
     this.updateReport()
   },
 

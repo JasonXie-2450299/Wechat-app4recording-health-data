@@ -1,4 +1,4 @@
-const names = { pressure: '血压', glucose: '血糖', lipid: '血脂', medicine: '用药', symptom: '症状' }
+const names = { pressure: '血压', glucose: '血糖', lipid: '血脂', renal: '肾功能', medicine: '用药', symptom: '症状' }
 const types = Object.keys(names)
 const periods = ['空腹', '餐后', '睡前', '其他']
 const changes = ['无不适', '新出现', '改善', '无变化', '加重']
@@ -16,7 +16,12 @@ const fields = {
     { key: 'tg', label: '甘油三酯', short: 'TG' },
     { key: 'ldl', label: '低密度脂蛋白胆固醇', short: 'LDL-C' },
     { key: 'hdl', label: '高密度脂蛋白胆固醇', short: 'HDL-C' }
-  ].map(field => Object.assign(field, { unit: 'mmol/L', min: 0, max: 100, optional: true }))
+  ].map(field => Object.assign(field, { unit: 'mmol/L', min: 0, max: 100, optional: true })),
+  renal: [
+    { key: 'creatinine', label: '血肌酐', short: 'SCr', unit: 'μmol/L' },
+    { key: 'egfr', label: '估算肾小球滤过率', short: 'eGFR', unit: 'mL/min/1.73m²' },
+    { key: 'uricAcid', label: '尿酸', short: 'SUA', unit: 'μmol/L' }
+  ].map(field => Object.assign(field, { min: 0, max: 99999, optional: true }))
 }
 
 function beijingTime(offsetDays = 0) {
@@ -50,6 +55,7 @@ function makeRecord(type, values, recordedAt, hasPhoto) {
     })
     if (type === 'pressure' && data.sys <= data.dia) throw new Error('请核对数值，收缩压应大于舒张压')
     if (type === 'lipid' && !Object.keys(data).length) throw new Error('请至少填写一项血脂结果')
+    if (type === 'renal' && !Object.keys(data).length) throw new Error('请至少填写一项肾功能检查结果')
   } else if (type === 'medicine') {
     const name = (values.name || '').trim()
     if (!name && !hasPhoto) throw new Error('拍一张药盒照片，或填写药名')
@@ -71,6 +77,11 @@ function makeRecord(type, values, recordedAt, hasPhoto) {
 }
 
 function describe({ type, data }) {
+  if (type === 'renal') {
+    return fields.renal.filter(field => data[field.key] != null)
+      .map(field => (field.key === 'egfr' ? field.short : field.label) + ' ' + data[field.key] + ' ' + field.unit)
+      .join(' · ')
+  }
   if (type === 'pressure') return data.sys + '/' + data.dia + ' mmHg' + (data.pulse ? ' · ' + data.pulse + ' 次/分' : '')
   if (type === 'glucose') return data.period + ' ' + data.value + ' mmol/L'
   if (type === 'lipid') {

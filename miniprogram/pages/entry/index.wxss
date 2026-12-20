@@ -6,6 +6,9 @@
 .pressure { background: #def2ea; }
 .glucose { background: #e4effe; }
 .lipid { background: #eee9fb; }
+.renal { background: #dff3f6; }
+.record-entry .head-row .bare { width:auto; flex:none; }
+.record-entry .entry-icon { flex:none; }
 .medicine { background: #fff0d8; }
 .symptom { background: #fce7e4; }
 .record-entry button::after { border: 0; }
@@ -17,7 +20,7 @@
 .abbr, .unit { font-size: 28rpx; color: #60756f; font-weight: 400; }
 .input-box, .picker-cell, .record-entry textarea { background: #f4f7f5; border-radius: 20rpx; padding: 0 24rpx; box-sizing: border-box; border: 2rpx solid #e6eeea; }
 .input-box input { font-weight: 600; height: 96rpx; min-width: 0; flex: 1; font-size: 40rpx; }
-.unit { margin-left: 12rpx; }
+.unit { margin-left: 12rpx; white-space: nowrap; }
 .example { font-size: 30rpx; color: #657b75; font-weight: 400; }
 .record-entry textarea { font-size: 32rpx; padding: 18rpx 24rpx; height: 178rpx; width: 100%; margin-bottom: 16rpx; line-height: 1.55; }
 .choices { flex-wrap: wrap; gap: 12rpx; }

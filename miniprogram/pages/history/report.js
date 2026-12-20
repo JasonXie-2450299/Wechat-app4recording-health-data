@@ -5,6 +5,17 @@ function mean(rows, key) {
   return Math.round(sum / rows.length)
 }
 
+function renalLabel(field) {
+  return field.key === 'egfr' ? field.short : field.label
+}
+
+function metricOptions(type, records) {
+  if (type !== 'renal' && type !== 'lipid') return []
+  return fields[type]
+    .filter(field => records.some(row => row.data[field.key] != null))
+    .map(field => ({ key: field.key, name: type === 'renal' ? renalLabel(field) : field.short }))
+}
+
 function summarize(records) {
   const summary = []
   const rowsOf = type => records.filter(row => row.type === type)
@@ -24,6 +35,16 @@ function summarize(records) {
   })
   const lipid = rowsOf('lipid')[0]
   if (lipid) add('最近血脂', describe(lipid))
+  // 接口按时间倒序返回。同一次化验可能只测部分项目，每个指标独立取最近一次。
+  const renal = rowsOf('renal')
+  fields.renal.forEach(field => {
+    const latest = renal.find(row => row.data[field.key] != null)
+    if (latest) summary.push({
+      label: '最近' + (field.key === 'egfr' ? ' ' : '') + renalLabel(field),
+      value: latest.data[field.key] + ' ' + field.unit,
+      date: latest.recordedAt.slice(0, 10)
+    })
+  })
   const medicine = rowsOf('medicine')
   if (medicine.length) {
     const names = [...new Set(medicine.map(row => row.data.name).filter(Boolean))]
@@ -44,7 +65,9 @@ function summarize(records) {
 function trend(type, records, key) {
   if (!fields[type]) return null
   const pressure = type === 'pressure'
-  const metric = type === 'lipid' ? key : (pressure ? 'sys' : 'value')
+  const metric = pressure ? 'sys' : type === 'glucose' ? 'value' : key
+  const field = fields[type].find(item => item.key === metric)
+  if (!field) return null
   const recent = records.filter(row => row.data[metric] != null).slice(0, 7).reverse()
   if (!recent.length) return null
   const max = Math.max(1, ...recent.map(row => row.data[metric]))
@@ -54,7 +77,7 @@ function trend(type, records, key) {
     width: Math.round(data[metric] / max * 100),
     secondary: pressure ? Math.round(data.dia / max * 100) : 0
   }))
-  return { bars, unit: pressure ? 'mmHg' : 'mmol/L' }
+  return { bars, name: names[type], unit: field.unit, description: metric === 'egfr' ? field.label : '' }
 }
 
 function groupByDate(records) {
@@ -68,11 +91,14 @@ function groupByDate(records) {
     }
     current.items.push({
       id: record.id, type: record.type, label: names[record.type],
-      time: record.recordedAt.slice(11), value: describe(record), detail: record.data.detail || '',
+      time: record.recordedAt.slice(11),
+      value: record.type === 'renal' ? fields.renal.filter(field => record.data[field.key] != null)
+        .map(field => renalLabel(field) + ' ' + record.data[field.key] + ' ' + field.unit).join('\n') : describe(record),
+      detail: record.data.detail || '',
       note: record.note, hasPhoto: record.hasPhoto
     })
   })
   return groups
 }
 
-module.exports = { summarize, trend, groupByDate }
+module.exports = { summarize, trend, metricOptions, groupByDate }

@@ -83,6 +83,12 @@ async function exercise() {
     type: 'medicine', recordedAt: '2025-07-01 08:15', data: { dose: 0.5, unit: '片', category: '降压' }
   }, source)
   assert.equal(record.hasPhoto, true)
+  const renalData = { creatinine: 83.5, egfr: 76.3, uricAcid: 310 }
+  const renal = await api.createRecord({
+    type: 'renal', recordedAt: '2025-07-03 08:15', data: renalData, note: '复查'
+  })
+  assert.deepEqual(renal.data, renalData)
+  assert.equal(renal.note, '复查')
   assert.ok(responses.filter(row => row.path.endsWith('/photo-parts')).length > 1)
   const preview = await api.photo(record.id)
   const jpeg = files.get(preview)
@@ -99,7 +105,7 @@ async function exercise() {
   await denied(() => api.get(records))
   await denied(() => api.photo(record.id))
   await api.post(link + '/approve')
-  assert.deepEqual(await api.get(records), [record])
+  assert.deepEqual(await api.get(records), [renal, record])
   const copy = await api.photo(record.id)
   assert.deepEqual(files.get(copy), jpeg)
   await api.post(link + '/unbind')

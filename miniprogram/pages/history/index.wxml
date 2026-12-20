@@ -35,17 +35,18 @@
     <block wx:else>
       <view wx:if="{{graph}}" class="card report">
         <view class="head-row">
-          <view class="heading">{{type === 'pressure' ? '血压' : (type === 'glucose' ? '血糖' : '血脂')}}趋势</view>
-          <picker wx:if="{{type === 'lipid'}}" range="{{lipidOptions}}" range-key="short" value="{{lipidIndex}}"
-            data-key="lipidIndex" bindchange="setMetric">
-            <view class="metric-picker">{{lipidOptions[lipidIndex].short}} ▾</view>
+          <view class="heading">{{graph.name}}趋势</view>
+          <picker wx:if="{{metricOptions.length}}" range="{{metricOptions}}" range-key="name" value="{{metricIndex}}"
+            data-key="metricIndex" bindchange="setMetric" aria-label="选择{{graph.name}}趋势指标">
+            <view class="metric-picker">{{metricOptions[metricIndex].name}} ▾</view>
           </picker>
         </view>
-        <view class="small">最近 {{graph.bars.length}} 次 · 从早到晚 · {{graph.unit}}</view>
+        <view class="small" wx:if="{{graph.description}}">{{graph.description}}</view>
+        <view class="small">最近 {{graph.bars.length}} 次 · 从早到晚 · <text class="trend-unit">{{graph.unit}}</text></view>
         <view wx:if="{{type === 'pressure'}}" class="legend">
           <view class="dot"></view>收缩压<view class="dot low"></view>舒张压
         </view>
-        <view wx:for="{{graph.bars}}" wx:key="id" class="bar-row">
+        <view wx:for="{{graph.bars}}" wx:key="id" class="bar-row {{type === 'renal' ? 'renal-row' : ''}}">
           <view class="when">{{item.when}}<text wx:if="{{item.period}}"> {{item.period}}</text></view>
           <view class="bars">
             <view class="bar" style="width: {{item.width}}%;"></view>
@@ -57,7 +58,8 @@
       <view wx:elif="{{summary.length}}" class="card report">
         <view class="heading">就诊摘要</view>
         <view wx:for="{{summary}}" wx:key="label" class="summary-row">
-          <view class="summary-label">{{item.label}}</view><view class="summary-value">{{item.value}}</view>
+          <view class="summary-label">{{item.label}}</view>
+          <view class="summary-value">{{item.value}}<view wx:if="{{item.date}}" class="small result-date">{{item.date}}</view></view>
         </view>
       </view>
 

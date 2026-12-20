@@ -11,6 +11,7 @@
 - pressure {sys,dia,pulse可选} mmHg，整数范围 sys 30–350 dia 10–250 sys>dia pulse 20–300
 - glucose {value,period:'空腹'|'餐后'|'睡前'|'其他'} mmol/L 范围 0.1–100
 - lipid {tc,tg,ldl,hdl} mmol/L 至少一项，0–100
+- renal {creatinine,egfr,uricAcid} 至少一项，缺项省略，0–99999 仅为录入限制。血肌酐 creatinine 和尿酸 uricAcid 使用 μmol/L，估算肾小球滤过率 egfr 使用 mL/min/1.73m²。按化验单输入数值，不计算、不换算单位。recordedAt 为化验时间。
 - medicine {name:药名可选最多60字,dose:数量可选 0.01–9999,unit:'片'|'粒'|'毫升'|'袋'|'支'|'毫克'|'单位'|'次' 可选,category:'降压'|'降糖'|'调脂'|'其他' 可选} 有药名或照片即可，剂量填写时须有单位
 - symptom {change:'无不适'|'新出现'|'改善'|'无变化'|'加重',detail:可选最多500字}
 
