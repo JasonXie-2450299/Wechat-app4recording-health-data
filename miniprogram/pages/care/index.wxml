@@ -45,7 +45,7 @@
         <view class="care-preview" wx:else>
           <view class="care-name">{{candidate.name}}</view>
           <view class="care-note">{{candidate.clinic}}</view>
-          <view class="care-disclosure">请核对医生身份。申请时，医生会看到您的姓名。对方同意后，可查看您的全部历史和新增健康记录，包括用药照片。您可随时解绑，停止共享。</view>
+          <view class="care-disclosure">请核对医生身份。申请时，医生会看到您的称呼。对方同意后，可查看您的基本信息、全部历史和新增健康记录，包括用药照片。您可随时解绑，停止共享。</view>
           <button class="primary" disabled="{{!!busy}}" loading="{{busy === 'apply'}}" bindtap="apply">授权并申请绑定</button>
         </view>
       </view>

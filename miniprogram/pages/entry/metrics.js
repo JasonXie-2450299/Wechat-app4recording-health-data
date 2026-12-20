@@ -1,4 +1,4 @@
-const names = { pressure: '血压', glucose: '血糖', lipid: '血脂', renal: '肾功能', medicine: '用药', symptom: '症状' }
+const names = { pressure: '血压', glucose: '血糖', lipid: '血脂', renal: '肾功能', weight: '体重', medicine: '用药', symptom: '症状' }
 const types = Object.keys(names)
 const periods = ['空腹', '餐后', '睡前', '其他']
 const changes = ['无不适', '新出现', '改善', '无变化', '加重']
@@ -11,6 +11,7 @@ const fields = {
     { key: 'pulse', label: '心率', unit: '次/分', min: 20, max: 300, optional: true }
   ],
   glucose: [{ key: 'value', label: '血糖', unit: 'mmol/L', min: 0.1, max: 100 }],
+  weight: [{ key: 'weight', label: '体重', unit: 'kg', min: 0, max: 1000, positive: true }],
   lipid: [
     { key: 'tc', label: '总胆固醇', short: 'TC' },
     { key: 'tg', label: '甘油三酯', short: 'TG' },
@@ -31,10 +32,12 @@ function beijingTime(offsetDays = 0) {
 
 function numeric(value, field, integer = false) {
   const pattern = integer ? /^\d+$/ : /^(?:\d+\.?\d*|\.\d+)$/
-  if (!pattern.test(value) || Number(value) < field.min || Number(value) > field.max) {
+  const number = Number(value)
+  if (!pattern.test(value) || number < field.min || number > field.max || (field.positive && number === 0)) {
+    if (field.positive) throw new Error('请填写大于 0 且不超过 ' + field.max + ' ' + field.unit + ' 的' + field.label)
     throw new Error(field.label + '请填 ' + field.min + ' 至 ' + field.max + ' 的' + (integer ? '整数' : '数值'))
   }
-  return Number(value)
+  return number
 }
 
 function makeRecord(type, values, recordedAt, hasPhoto) {
@@ -84,6 +87,7 @@ function describe({ type, data }) {
   }
   if (type === 'pressure') return data.sys + '/' + data.dia + ' mmHg' + (data.pulse ? ' · ' + data.pulse + ' 次/分' : '')
   if (type === 'glucose') return data.period + ' ' + data.value + ' mmol/L'
+  if (type === 'weight') return data.weight + ' kg'
   if (type === 'lipid') {
     const present = fields.lipid.filter(field => data[field.key] != null)
     return present.map(field => field.short + ' ' + data[field.key]).join(' · ') + ' mmol/L'

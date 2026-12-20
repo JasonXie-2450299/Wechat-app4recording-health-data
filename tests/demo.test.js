@@ -192,3 +192,78 @@ test('注销删除本人的绑定及问答，医生注销保留患者记录', as
   assert.deepEqual((await api.get('/care')).links, [])
   assert.throws(() => api.switchUser('p1'))
 })
+
+test('基本信息每项选填，更新整体替换，可清空，非法输入不覆盖旧值', async () => {
+  const api = start('p3')
+  const year = Number(require('../miniprogram/pages/entry/metrics').beijingTime().slice(0, 4))
+  const read = () => api.get('/basics')
+  const write = value => api.post('/basics', value)
+  assert.deepEqual(await read(), {})
+  const fields = { height: 172.5, birthYear: 1967, sex: '男' }
+  const saved = await write(fields)
+  assert.deepEqual(saved, fields)
+  saved.height = 999
+  fields.sex = '女'
+  for (const invalid of [
+    null, [], 'x', { patientId: 'p1' }, { height: null }, { height: '170' },
+    { height: 0 }, { height: 300.1 }, { height: NaN }, { height: Infinity },
+    { birthYear: '1967' }, { birthYear: 1967.5 }, { birthYear: 1899 },
+    { birthYear: year + 1 }, { sex: '' }, { sex: '未知' }, { sex: ['女'] }
+  ]) await assert.rejects(write(invalid))
+  assert.deepEqual(await read(), { height: 172.5, birthYear: 1967, sex: '男' })
+  for (const value of [{ height: 300 }, { birthYear: 1900 }, { birthYear: year }, { sex: '女' }, {}]) {
+    assert.deepEqual(await write(value), value)
+    assert.deepEqual(await read(), value)
+  }
+})
+
+test('基本信息不随登录、申请或问答泄露，医生只能在绑定期间读取', async () => {
+  const api = start()
+  await assert.rejects(api.get('/basics'))
+  await assert.rejects(api.post('/basics', {}))
+  const patient = api.switchUser('p1')
+  const expected = { height: 160, birthYear: 1962, sex: '女' }
+  assert.deepEqual(await api.get('/basics'), expected)
+  const care = await api.get('/care')
+  const id = care.links[0].id
+  for (const response of [
+    patient, api.accounts(), api.me(), await api.login(), care,
+    await api.get('/links/' + id + '/questions'), await api.get('/records')
+  ]) assert.doesNotMatch(JSON.stringify(response), /"(height|birthYear|sex|basics)":/)
+  api.switchUser('p2')
+  await assert.rejects(api.get('/basics?patientId=p1'))
+  await api.post('/basics', { sex: '男' })
+  api.switchUser('d2')
+  await assert.rejects(api.get('/basics?patientId=p1'))
+  api.switchUser('d1')
+  await assert.rejects(api.get('/basics'))
+  await assert.rejects(api.get('/basics?patientId=p2'))
+  await assert.rejects(api.post('/basics', {}))
+  await assert.rejects(api.post('/basics?patientId=p1', {}))
+  assert.doesNotMatch(JSON.stringify(await api.get('/care')), /"(height|birthYear|sex|basics)":/)
+  const shared = await api.get('/basics?patientId=p1')
+  assert.deepEqual(shared, expected)
+  shared.sex = '男'
+  assert.deepEqual(await api.get('/basics?patientId=p1'), expected)
+  await api.post('/links/' + id + '/unbind')
+  await assert.rejects(api.get('/basics?patientId=p1'))
+  api.switchUser('p1')
+  assert.deepEqual(await api.get('/basics'), expected)
+})
+
+test('体重有五条独立演示记录，新增值须为大于零且不超过 1000 的数字', async () => {
+  const api = start('p1')
+  const seeded = (await api.get('/records')).filter(record => record.type === 'weight')
+  assert.equal(seeded.length, 5)
+  assert.equal(new Set(seeded.map(row => row.recordedAt)).size, 5)
+  assert.deepEqual(seeded[0].data, { weight: 60.8 })
+  api.switchUser('p3')
+  const add = (data, photo) => api.createRecord({ type: 'weight', data, recordedAt }, photo)
+  for (const weight of [null, '65', NaN, Infinity, -1, 0, 1000.1]) {
+    await assert.rejects(add({ weight }))
+  }
+  await assert.rejects(add({ weight: 60, height: 168 }))
+  await assert.rejects(add({ weight: 60 }, photoPath))
+  for (const weight of [60.25, 1000]) assert.deepEqual((await add({ weight })).data, { weight })
+  assert.deepEqual(await api.get('/basics'), {})
+})

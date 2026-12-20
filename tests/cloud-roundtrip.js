@@ -74,6 +74,16 @@ async function exercise() {
   identity = 'patient'
   assert.equal(await api.login(), null)
   const patient = await api.register({ name: '示例患者', role: 'patient', consent: true })
+  const basics = { height: 164.5, birthYear: 1964, sex: '女' }
+  assert.deepEqual(await api.get('/basics'), {})
+  assert.deepEqual(await api.post('/basics', basics), basics)
+  assert.deepEqual(await api.get('/basics'), basics)
+  assert.deepEqual((await api.get('/care')).user, patient)
+  const weight = await api.createRecord({
+    type: 'weight', recordedAt: '2025-07-04 07:03', data: { weight: 61.25 }, note: '晨起'
+  })
+  assert.deepEqual(weight.data, { weight: 61.25 })
+  assert.equal(weight.note, '晨起')
   const doctor = await api.get('/doctors/' + doctorCode)
   await api.post('/links', { consent: true, doctorId: doctor.id, code: doctor.code })
   const link = '/links/' + (await api.get('/care')).links[0].id
@@ -102,20 +112,29 @@ async function exercise() {
   identity = 'doctor'
   assert.deepEqual(await api.login(), doctor)
   const records = '/records?patientId=' + patient.id + '&offset=0&limit=100'
+  const info = '/basics?patientId=' + patient.id
+  await denied(() => api.get(info))
   await denied(() => api.get(records))
   await denied(() => api.photo(record.id))
   await api.post(link + '/approve')
-  assert.deepEqual(await api.get(records), [renal, record])
+  assert.deepEqual(await api.get(info), basics)
+  await denied(() => api.post(info, {}))
+  assert.deepEqual(await api.get(records), [weight, renal, record])
   const copy = await api.photo(record.id)
   assert.deepEqual(files.get(copy), jpeg)
   await api.post(link + '/unbind')
   assert.ok(!files.has(copy))
+  await denied(() => api.get(info))
   await denied(() => api.get(records))
   await denied(() => api.photo(record.id))
   await api.logout()
 
   identity = 'patient'
   assert.deepEqual(await api.login(), patient)
+  assert.deepEqual(await api.get('/basics'), basics)
+  assert.deepEqual(await api.post('/basics', {}), {})
+  assert.deepEqual(await api.get('/basics'), {})
+  assert.deepEqual((await api.get('/records'))[0], weight)
   assert.deepEqual(files.get(await api.photo(record.id)), jpeg)
   await api.post('/account/delete')
   assert.equal(api.me(), null)

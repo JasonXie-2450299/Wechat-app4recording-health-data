@@ -49,7 +49,7 @@
       </view>
       <button wx:if="{{register}}" class="agree-row extra" data-key="sensitive" bindtap="check">
         <text class="check {{sensitive?'on':''}}">{{sensitive?'✓':''}}</text>
-        <view>{{role==='patient'?'我单独同意为自我管理和就诊沟通，保存与处理我主动提交的健康数据及药物照片。共享给医生需另行授权。':'我同意为医生核验与医患沟通处理执业资料和问答，按医生码向患者展示姓名及执业机构。'}}</view>
+        <view>{{role==='patient'?'我单独同意为自我管理和就诊沟通，保存与处理我主动提交的基本信息、健康数据及药物照片。共享给医生需另行授权。':'我同意为医生核验与医患沟通处理执业资料和问答，按医生码向患者展示姓名及执业机构。'}}</view>
       </button>
       <view class="error" wx:if="{{error}}">{{error}}</view>
       <button class="primary" disabled="{{busy}}" loading="{{busy}}" bindtap="submit">{{register?'确认注册':'微信登录'}}</button>

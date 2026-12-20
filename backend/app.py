@@ -16,7 +16,7 @@ from cryptography.fernet import Fernet
 from flask import Flask, Response, abort, g, request
 from werkzeug.exceptions import HTTPException
 
-from validation import clean_photo, field, now, record, require
+from validation import clean_photo, field, now, patient_basics, record, require
 from photos import add_part, download_part, take_upload
 
 CONSENT = "1"
@@ -133,9 +133,11 @@ def create_app(database=None, key=None, exchange=exchange_code):
         return json.loads(cipher.decrypt(data))
 
     def public(user):
+        # Only display fields belong in login, care, and question responses.
+        profile = unseal(user["profile"])
         return dict(id=user["id"], role=user["role"], code=user["code"],
                     verified=bool(user["verified"]), qaEnabled=bool(user["qa"]),
-                    **unseal(user["profile"]))
+                    name=profile["name"], clinic=profile.get("clinic", ""))
 
     @app.errorhandler(HTTPException)
     def http_error(error):
@@ -173,7 +175,8 @@ def create_app(database=None, key=None, exchange=exchange_code):
             rate_limit("lookup:" + session_owner(), 20)
         elif request.endpoint == "upload_photo_part":
             rate_limit("upload:" + session_owner(), 60)
-        sql("BEGIN IMMEDIATE" if request.method == "POST" or request.endpoint in ("records", "photo") else "BEGIN")
+        writes = request.method == "POST" or request.endpoint in ("basics", "records", "photo")
+        sql("BEGIN IMMEDIATE" if writes else "BEGIN")
         g.subject = session_owner()
         g.user = one("SELECT * FROM users WHERE subject=?", g.subject)
         if request.endpoint in ("register", "logout"):
@@ -356,6 +359,27 @@ def create_app(database=None, key=None, exchange=exchange_code):
             return
         if not one("SELECT id FROM links WHERE patient=? AND doctor=? AND status='active'", patient, who):
             abort(403, "没有权限查看该患者记录")
+
+    @app.route(BASE + "/basics", methods=["GET", "POST"])
+    def basics():
+        patient = request.args.get("patientId", g.user["id"])
+        if request.method == "POST":
+            role("patient")
+            if patient != g.user["id"]:
+                abort(403, "只能修改自己的基本信息")
+            values = patient_basics(body())
+            profile = unseal(g.user["profile"])
+            if values:
+                profile["basics"] = values
+            else:
+                profile.pop("basics", None)
+            sql("UPDATE users SET profile=? WHERE id=?", seal(profile), patient)
+            audit("update_basics", patient)
+            return values
+        read_access(patient)
+        profile = unseal(one("SELECT profile FROM users WHERE id=?", patient)["profile"])
+        audit("read_basics", patient)
+        return patient_basics(profile.get("basics", {}))
 
     @app.get(BASE + "/records")
     def records():

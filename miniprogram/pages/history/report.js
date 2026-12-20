@@ -45,6 +45,10 @@ function summarize(records) {
       date: latest.recordedAt.slice(0, 10)
     })
   })
+  const weight = rowsOf('weight')[0]
+  if (weight) summary.push({
+    label: '最近体重', value: describe(weight), date: weight.recordedAt.slice(0, 10)
+  })
   const medicine = rowsOf('medicine')
   if (medicine.length) {
     const names = [...new Set(medicine.map(row => row.data.name).filter(Boolean))]
@@ -62,22 +66,56 @@ function summarize(records) {
   return summary
 }
 
+// 坐标与样式共用 600 × 300 rpx 的绘图区。按记录次序等距排布，同一时刻的多条结果仍可单独点选。
+function segment(a, b, low) {
+  const y = low ? a.lowY : a.y
+  const dx = b.x - a.x
+  const dy = (low ? b.lowY : b.y) - y
+  return {
+    id: a.id + (low ? '-low' : '-main'), low, x: a.x, y,
+    length: Math.sqrt(dx * dx + dy * dy),
+    angle: Math.atan2(dy, dx) * 180 / Math.PI
+  }
+}
+
 function trend(type, records, key) {
   if (!fields[type]) return null
   const pressure = type === 'pressure'
-  const metric = pressure ? 'sys' : type === 'glucose' ? 'value' : key
+  const metric = type === 'renal' || type === 'lipid' ? key : fields[type][0].key
   const field = fields[type].find(item => item.key === metric)
   if (!field) return null
-  const recent = records.filter(row => row.data[metric] != null).slice(0, 7).reverse()
+  const recent = records.filter(row => row.type === type && row.data[metric] != null).slice(0, 7).reverse()
   if (!recent.length) return null
-  const max = Math.max(1, ...recent.map(row => row.data[metric]))
-  const bars = recent.map(({ id, recordedAt, data }) => ({
-    id, when: recordedAt.slice(5), period: data.period || '',
-    value: pressure ? data.sys + '/' + data.dia : data[metric],
-    width: Math.round(data[metric] / max * 100),
-    secondary: pressure ? Math.round(data.dia / max * 100) : 0
-  }))
-  return { bars, name: names[type], unit: field.unit, description: metric === 'egfr' ? field.label : '' }
+  // 血压双线共用纵轴。给变化较小的数据保留上下空白，数值相同时居中画水平线。
+  const min = Math.min(...recent.map(row => row.data[pressure ? 'dia' : metric]))
+  const max = Math.max(...recent.map(row => row.data[metric]))
+  const span = Math.max(max - min, { pressure: 20, renal: 5, weight: 2 }[type] || 1)
+  const toY = value => Math.round(150 - (value - (min + max) / 2) * 172 / span)
+  const count = recent.length
+  const inset = count === 1 ? 300 : count <= 4 ? 68 : 48
+  const step = count === 1 ? 0 : (600 - 2 * inset) / (count - 1)
+  const points = recent.map(({ id, recordedAt, data }, index) => {
+    const primary = data[metric]
+    // 超出相邻点间距的长小数完整显示在图下读数区，避免挤压或舍入原始读数。
+    const labelWidth = String(primary).replace('.', '').length * 19 + 14
+    return {
+      id, when: recordedAt, date: recordedAt.slice(5, 10), time: recordedAt.slice(11), period: data.period || '',
+      primary, secondary: pressure ? data.dia : null,
+      value: pressure ? data.sys + '/' + data.dia : primary,
+      x: Math.round(inset + step * index), y: toY(primary), lowY: pressure ? toY(data.dia) : null,
+      showLabel: labelWidth <= Math.min(step || 600, inset * 2),
+      showTick: count <= 5 || index === 0 || index === count - 1 || (index % 2 === 0 && index < count - 2)
+    }
+  })
+  const lines = []
+  for (let i = 1; i < points.length; i++) {
+    lines.push(segment(points[i - 1], points[i], false))
+    if (pressure) lines.push(segment(points[i - 1], points[i], true))
+  }
+  return {
+    points, lines, hitWidth: Math.min(2 * inset, Math.floor(step) || 600),
+    name: names[type], unit: field.unit, description: metric === 'egfr' ? field.label : ''
+  }
 }
 
 function groupByDate(records) {

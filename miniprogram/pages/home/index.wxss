@@ -11,7 +11,7 @@
 .review text { font-size:44rpx; }
 .section { font-size:36rpx; font-weight:650; margin:40rpx 0 22rpx; }
 .actions { display:flex; flex-wrap:wrap; justify-content:space-between; row-gap:24rpx; }
-.actions button.action { font-size:30rpx; width:32%; margin:0; padding:0 0 8rpx; }
+.actions button.action { font-size:30rpx; width:25%; margin:0; padding:0 0 8rpx; }
 .dashboard .row button.zoom, .dashboard .row button.more { width:auto; margin-right:0; }
 .dashboard button.review, .dashboard button.line { width:100%; }
 .disc,.mini { border-radius:34rpx; width:106rpx; height:106rpx; margin:0 auto 16rpx; display:flex; justify-content:center; align-items:center; }
@@ -20,6 +20,8 @@
 .glucose { background:#e0edfd; }
 .lipid { background:#efe6fc; }
 .renal { background:#dff3f6; }
+.weight { background:#e5edff; }
+.basics { background:#e1eee9; }
 .medicine { background:#feebd5; }
 .symptom { background:#fce4e2; }
 .row.section { margin:18rpx 0 10rpx; }

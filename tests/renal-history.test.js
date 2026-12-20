@@ -39,15 +39,16 @@ test('各项肾功能趋势只使用该指标的数值和单位，包括零值�
     const graph = trend('renal', rows, key)
     assert.equal(graph.name, '肾功能')
     assert.equal(graph.unit, unit)
-    assert.deepEqual(graph.bars.map(bar => bar.value), values)
-    assert.ok(graph.bars.every(bar => bar.width >= 0 && bar.width <= 100))
+    assert.deepEqual(graph.points.map(point => point.value), values)
+    assert.ok(graph.points.every(point => point.y >= 0 && point.y <= 300))
+    assert.equal(graph.lines.length, values.length - 1)
   }
   assert.equal(trend('renal', rows, 'egfr').description, '估算肾小球滤过率')
-  assert.equal(trend('renal', [rows[0]], 'egfr').bars[0].width, 0)
+  assert.equal(trend('renal', [rows[0]], 'egfr').points[0].value, 0)
   assert.equal(trend('renal', [rows[0]], 'uricAcid'), null)
   const sparse = Array.from({ length: 20 }, (_, i) =>
     renal(20 - i, i % 2 ? { egfr: 20 - i } : { creatinine: 88 }))
-  assert.deepEqual(trend('renal', sparse, 'egfr').bars.map(bar => bar.value), [7, 9, 11, 13, 15, 17, 19])
+  assert.deepEqual(trend('renal', sparse, 'egfr').points.map(point => point.value), [7, 9, 11, 13, 15, 17, 19])
 })
 
 test('就诊摘要逐项附最近检查日期，缺少某项时不填零，明细保留完整化验单', () => {
@@ -82,12 +83,12 @@ test('筛选器只列已有指标，按名称保留选择，项目消失后回�
   assert.deepEqual(page.data.metricOptions.map(option => option.name), ['eGFR', '尿酸'])
   select(page, 1)
   assert.equal(page.data.graph.unit, 'μmol/L')
-  assert.equal(page.data.graph.bars[0].value, 320.7)
+  assert.equal(page.data.graph.points[0].value, 320.7)
   page.records = [rows[0]]
   page.updateReport()
   assert.equal(page.data.metricIndex, 0)
   assert.equal(page.data.graph.unit, 'mL/min/1.73m²')
-  assert.equal(page.data.graph.bars[0].value, 0)
+  assert.equal(page.data.graph.points[0].value, 0)
   page.records = []
   page.updateReport()
   assert.deepEqual(page.data.metricOptions, [])
@@ -98,6 +99,7 @@ test('已绑定医生和患者共用趋势与摘要，失去绑定后清空视�
   let bound = true
   const api = { async get(path) {
     if (path === '/care') return { links: bound ? [{ status: 'active', patient: { id: 'p1', name: '示例' } }] : [] }
+    if (path === '/basics?patientId=p1') return { height: 165 }
     assert.match(path, /^\/records\?offset=0&limit=100(&patientId=p1)?$/)
     return rows
   } }
@@ -107,6 +109,7 @@ test('已绑定医生和患者共用趋势与摘要，失去绑定后清空视�
     page.setData({ days: 0, large: true })
     await page.refresh()
     assert.equal(page.data.readOnly, !!patientId)
+    assert.deepEqual([...page.data.basics], patientId ? ['身高 165 cm'] : [])
     assert.deepEqual(page.data.summary, summarize(rows))
     page.setType({ currentTarget: { dataset: { type: 'renal' } } })
     select(page, 1)
@@ -119,6 +122,7 @@ test('已绑定医生和患者共用趋势与摘要，失去绑定后清空视�
       assert.equal(page.data.groups.length, 0)
       assert.equal(page.data.summary.length, 0)
       assert.equal(page.data.metricOptions.length, 0)
+      assert.equal(page.data.basics.length, 0)
     }
   }
 })
@@ -137,14 +141,14 @@ test('血脂部分检测项及血糖时段筛选、双血压趋势维持原单�
   assert.deepEqual(page.data.metricOptions.map(option => option.name), ['TG', 'LDL-C'])
   select(page, 1)
   assert.equal(page.data.graph.unit, 'mmol/L')
-  assert.equal(page.data.graph.bars[0].value, 2.4)
+  assert.equal(page.data.graph.points[0].value, 2.4)
   page.setType({ currentTarget: { dataset: { type: 'pressure' } } })
   assert.equal(page.data.graph.unit, 'mmHg')
-  assert.equal(page.data.graph.bars[0].value, '125/81')
-  assert.ok(page.data.graph.bars[0].secondary > 0)
+  assert.equal(page.data.graph.points[0].value, '125/81')
+  assert.equal(page.data.graph.points[0].secondary, 81)
   page.setType({ currentTarget: { dataset: { type: 'glucose' } } })
   select(page, 1, 'periodIndex')
   assert.equal(page.data.graph.unit, 'mmol/L')
-  assert.deepEqual(page.data.graph.bars.map(bar => bar.value), [5.3])
+  assert.deepEqual(page.data.graph.points.map(point => point.value), [5.3])
   assert.deepEqual(metricOptions('glucose', page.records), [])
 })

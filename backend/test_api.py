@@ -29,7 +29,8 @@ class ApiCase(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.path = str(Path(temp.name) / "test.sqlite3")
-        app = create_app(self.path, Fernet.generate_key(), exchange=lambda code: code)
+        self.key = Fernet.generate_key()
+        app = create_app(self.path, self.key, exchange=lambda code: code)
         app.testing = True
         self.client = app.test_client()
 
@@ -129,6 +130,7 @@ class ApiTest(ApiCase):
         self.execute("UPDATE users SET verified=0 WHERE id=?", doctor_id)
         self.assertEqual(self.get(doctor, "/care")["links"], [])
         self.get(doctor, "/records?patientId=" + pid, 403)
+        self.get(doctor, "/basics?patientId=" + pid, 403)
         self.get(doctor, link + "/questions", 403)
         self.post(patient, link + "/questions", {"text": "测试问题"}, 403)
         self.post(patient, link + "/unbind")

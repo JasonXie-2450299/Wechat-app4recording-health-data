@@ -52,13 +52,15 @@ Page({
 
   switchType() {
     if (this.data.saving || this.data.selecting) return
+    // 仅列出其余六项，当前分类的草稿在切换后保留。
+    const choices = types.filter(type => type !== this.data.type)
     wx.showActionSheet({
-      itemList: types.map(type => names[type]),
+      itemList: choices.map(type => names[type]),
       success: ({ tapIndex }) => {
         const { type, values, date, time } = this.data
-        if (types[tapIndex] === type) return
+        if (!choices[tapIndex]) return
         this.drafts[type] = { values, date, time }
-        this.openType(types[tapIndex])
+        this.openType(choices[tapIndex])
       }
     })
   },

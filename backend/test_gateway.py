@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 from cryptography.fernet import Fernet
 
 from app import BASE, connect, create_app
-from test_api import example_photo
+from test_api import example_photo, record
 
 
 def basic(password):
@@ -158,6 +158,34 @@ class AnyServiceTest(unittest.TestCase):
         with closing(connect(self.path)) as db, db:
             db.execute("UPDATE rate SET until=0")
         self.login()
+
+    def test_cloud_basics_and_weight_are_private_after_unbind(self):
+        patient = self.patient()
+        user = self.call("/care", patient)["user"]
+        basics = {"height": 170.5, "birthYear": 1977, "sex": "女"}
+        self.assertEqual(self.call("/basics", patient, basics), basics)
+        self.call("/basics", headers(BOB, patient["X-Health-Session"]), status=401)
+        weight = self.call("/records", patient, record("weight", {"weight": 62.3}))
+        patient, logged_in = self.login()
+        self.assertEqual(logged_in, user)
+        self.assertEqual(self.call("/basics", patient), basics)
+        doctor, _ = self.login(BOB)
+        profile = self.call("/register", doctor, dict(role="doctor", name="示例医生", clinic="测试医院", consent=True))
+        with closing(connect(self.path)) as db, db:
+            db.execute("UPDATE users SET verified=1 WHERE id=?", (profile["id"],))
+        self.call("/links", patient, dict(code=profile["code"], doctorId=profile["id"], consent=True))
+        suffix = "?patientId=" + user["id"]
+        self.call("/basics" + suffix, doctor, status=403)
+        pending = self.call("/care", doctor)["links"][0]
+        self.assertEqual(pending["patient"], user)
+        link = "/links/" + pending["id"]
+        self.call(link + "/approve", doctor, {})
+        self.assertEqual(self.call("/basics" + suffix, doctor), basics)
+        self.assertEqual(self.call("/records" + suffix, doctor), [weight])
+        self.call(link + "/unbind", doctor, {})
+        self.call("/basics" + suffix, doctor, status=403)
+        self.call("/records" + suffix, doctor, status=403)
+        self.assertEqual(self.call("/basics", patient, {}), {})
 
     def test_lookup_limit_survives_session_refresh_and_is_per_account(self):
         alice, bob = self.patient(), self.patient(BOB)

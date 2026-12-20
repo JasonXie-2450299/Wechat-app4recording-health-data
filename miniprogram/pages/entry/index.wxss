@@ -7,6 +7,7 @@
 .glucose { background: #e4effe; }
 .lipid { background: #eee9fb; }
 .renal { background: #dff3f6; }
+.weight { background: #e5edff; }
 .record-entry .head-row .bare { width:auto; flex:none; }
 .record-entry .entry-icon { flex:none; }
 .medicine { background: #fff0d8; }

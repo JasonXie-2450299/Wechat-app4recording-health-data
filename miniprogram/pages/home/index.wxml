@@ -18,6 +18,10 @@
       <view class="disc {{item.key}}"><image src="/assets/{{item.key}}.png"/></view>
       <view>{{item.name}}</view>
     </button>
+    <button class="action" bindtap="editBasics">
+      <view class="disc basics"><image src="/assets/profile-active.png"/></view>
+      <view>基本信息</view>
+    </button>
   </view>
   <view class="row section"><text>最近记录</text><button class="more" bindtap="history">查看全部 ›</button></view>
   <view class="card log">

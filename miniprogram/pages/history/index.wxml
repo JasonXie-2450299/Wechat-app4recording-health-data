@@ -4,6 +4,9 @@
     <button wx:if="{{!readOnly}}" class="add" bindtap="add">＋ 记一笔</button>
   </view>
   <view wx:if="{{readOnly && name}}" class="subtitle">已绑定患者 · 仅可查看</view>
+  <view wx:if="{{readOnly && basics.length}}" class="patient-basics">
+    <text wx:for="{{basics}}" wx:key="*this">{{item}}</text>
+  </view>
 
   <view class="range">
     <button wx:for="{{ranges}}" wx:key="days" class="segment {{days === item.days ? 'active' : ''}}"
@@ -42,18 +45,37 @@
           </picker>
         </view>
         <view class="small" wx:if="{{graph.description}}">{{graph.description}}</view>
-        <view class="small">最近 {{graph.bars.length}} 次 · 从早到晚 · <text class="trend-unit">{{graph.unit}}</text></view>
+        <view class="small">最近 {{graph.points.length}} 次 · 按记录顺序 · <text class="trend-unit">{{graph.unit}}</text></view>
         <view wx:if="{{type === 'pressure'}}" class="legend">
           <view class="dot"></view>收缩压<view class="dot low"></view>舒张压
         </view>
-        <view wx:for="{{graph.bars}}" wx:key="id" class="bar-row {{type === 'renal' ? 'renal-row' : ''}}">
-          <view class="when">{{item.when}}<text wx:if="{{item.period}}"> {{item.period}}</text></view>
-          <view class="bars">
-            <view class="bar" style="width: {{item.width}}%;"></view>
-            <view wx:if="{{type === 'pressure'}}" class="bar low" style="width: {{item.secondary}}%;"></view>
-          </view>
-          <view class="number">{{item.value}}</view>
+        <view class="trend-chart">
+          <view class="grid-line grid-top"></view>
+          <view class="grid-line grid-middle"></view>
+          <view class="grid-line grid-bottom"></view>
+          <view class="chart-guide" style="left:{{graph.points[selectedIndex].x}}rpx;"></view>
+          <view wx:for="{{graph.lines}}" wx:key="id" class="line-segment {{item.low ? 'low' : ''}}"
+            style="left:{{item.x}}rpx;top:{{item.y}}rpx;width:{{item.length}}rpx;transform:rotate({{item.angle}}deg);"></view>
+          <block wx:for="{{graph.points}}" wx:key="id">
+            <view class="chart-point {{index === selectedIndex ? 'chosen' : ''}}" style="left:{{item.x}}rpx;top:{{item.y}}rpx;">
+              <text wx:if="{{item.showLabel}}" class="point-label">{{item.primary}}</text>
+            </view>
+            <view wx:if="{{type === 'pressure'}}" class="chart-point low {{index === selectedIndex ? 'chosen' : ''}}" style="left:{{item.x}}rpx;top:{{item.lowY}}rpx;">
+              <text class="point-label">{{item.secondary}}</text>
+            </view>
+            <view wx:if="{{item.showTick}}" class="chart-tick {{index === selectedIndex ? 'chosen' : ''}}" style="left:{{item.x}}rpx;">
+              <view>{{item.date}}</view><view>{{item.time}}</view>
+            </view>
+          </block>
+          <button wx:for="{{graph.points}}" wx:key="id" class="chart-hit" data-index="{{index}}" bindtap="selectPoint"
+            aria-label="{{item.when}} {{item.period}} {{item.value}} {{graph.unit}}"
+            style="left:{{item.x}}rpx;width:{{graph.hitWidth}}rpx;"></button>
         </view>
+        <view class="chart-reading">
+          <view>{{graph.points[selectedIndex].when}}<text wx:if="{{graph.points[selectedIndex].period}}"> · {{graph.points[selectedIndex].period}}</text></view>
+          <view class="reading-value">{{graph.points[selectedIndex].value}} <text class="trend-unit">{{graph.unit}}</text></view>
+        </view>
+        <view class="small chart-tip">{{graph.points.length === 1 ? '再记录一次即可查看变化' : '点选图中圆点，查看当次记录'}}</view>
       </view>
       <view wx:elif="{{summary.length}}" class="card report">
         <view class="heading">就诊摘要</view>
@@ -91,4 +113,16 @@
     </block>
   </block>
   <bottom-nav wx:if="{{!readOnly}}" current="history" />
+  <block wx:if="{{showAdd && !readOnly}}">
+    <view class="entry-mask" bindtap="closeAdd"></view>
+    <view class="entry-sheet">
+      <view class="heading">请选择记录类型</view>
+      <view class="entry-options">
+        <button wx:for="{{entryTypes}}" wx:key="key" data-type="{{item.key}}" bindtap="chooseEntry">
+          <image src="/assets/{{item.key}}.png" />{{item.name}}
+        </button>
+        <button class="cancel" bindtap="closeAdd">取消</button>
+      </view>
+    </view>
+  </block>
 </view>

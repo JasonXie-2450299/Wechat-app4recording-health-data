@@ -28,6 +28,7 @@ Page({
     finally { this.setData({ loading: false }) }
   },
   entry(e) { wx.navigateTo({ url: '/pages/entry/index?type=' + e.currentTarget.dataset.type }) },
+  editBasics() { wx.navigateTo({ url: '/pages/profile/index?editBasics=1' }) },
   history(e) {
     const type = e.currentTarget.dataset.type || 'all'
     wx.reLaunch({ url: '/pages/history/index?type=' + type })

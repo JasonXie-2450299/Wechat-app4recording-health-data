@@ -6,10 +6,13 @@
 - api.login() 在 AnyService 模式下通过网关凭证及微信身份校验获取会话，在直连 HTTPS 模式下以 wx.login code 换取会话，返回用户或 null（未注册）。api.register({role,name,clinic,consent:true}) 返回用户。api.logout()。演示版另有 api.accounts() 同步返回可切换用户数组，api.switchUser(id) 同步切换当前用户返回用户对象。演示默认未登录，在登录页可选示例身份或注册。医生注册默认未核验，正式版由运营方后台核验，演示版注册自动通过。
 - api.get(path) / api.post(path, body={}) 都返回 Promise，path 含前导 /，无前缀。演示版 demo.js 导出 {me,login,register,logout,accounts,switchUser,get,post,createRecord,photo}，参数及返回值均相同，演示退出保留内存数据。以下 GET/POST 均指这两个函数。
 - GET /care 返回 {user:当前用户,links:[{id,status:'pending'|'active',doctor:用户,patient:用户,createdAt:'YYYY-MM-DD HH:mm',unanswered:未答数,questionCount:总提问数}]}，最新在前。GET /doctors/123456 返回已核验医生用户。POST /links {code,doctorId,consent:true} 需与查找结果一致。POST /links/{id}/approve 或 /reject（医生），/cancel（患者），/unbind（双方）。POST /qa {enabled:bool} 医生更新开关。写操作返回 {ok:true}，通过重载 GET /care 刷新，api 内部取 /care 时同步更新 me()。拒绝和取消后可重新申请，多医生。解绑删除双方的本次问答，医生无权继续读数据，重绑新会话。
+- GET /basics 返回患者本人的基本信息。医生仅在有效绑定期间可通过 GET /basics?patientId=xxx 读取。响应仅含已填项，如 `{"height":164.5,"birthYear":1964,"sex":"女"}`。未填写时返回 `{}`。登录、绑定列表和问答中的用户对象均不含这些字段。
+- POST /basics 仅限患者本人。请求体和响应体均为基本信息对象，整组替换，传 `{}` 可清空。height 为厘米，范围 (0,300]，birthYear 为 1900 至北京当前年份的整数，sex 可选男或女。不填写的字段直接省略。加密保存在用户资料中，不随时间增加历史条目。
 - GET /links/{id}/questions 返回 {link:上面的链接对象, questions:[{id,text,createdAt,answer:字符串或null,answeredAt:时间或null}]} 仅 active，倒序。POST /links/{id}/questions {text} 患者提问，POST /questions/{id}/answer {text} 医生答一次，限 500 字。关闭仅阻止新增问题。返回 {ok:true}。
 - GET /records 或 /records?patientId=xxx，返回记录数组，按 recordedAt 倒序，默认首 100 条。支持 &offset=100&limit=100，最多 100 条/次。个人历史建议按需加载，选定时间范围确保加载完整。POST /records/{id}/delete 删除本人记录，返回 {ok:true}。api.createRecord(record, photoPath可选) 返回新记录。api.photo(recordId) 返回 Promise<图片临时本地路径>。记录 {id,type,recordedAt:'YYYY-MM-DD HH:mm',data:{...},note:字符串,hasPhoto:bool}，创建时省略 id,hasPhoto，note 最多 500 字。data 类型如下，选填字段无值时忽略，数字用 number。
 - pressure {sys,dia,pulse可选} mmHg，整数范围 sys 30–350 dia 10–250 sys>dia pulse 20–300
 - glucose {value,period:'空腹'|'餐后'|'睡前'|'其他'} mmol/L 范围 0.1–100
+- weight {weight} kg，范围 (0,1000]，支持小数。每次新建独立的带时间记录，可写备注。修改或清空基本信息不会删除体重记录。
 - lipid {tc,tg,ldl,hdl} mmol/L 至少一项，0–100
 - renal {creatinine,egfr,uricAcid} 至少一项，缺项省略，0–99999 仅为录入限制。血肌酐 creatinine 和尿酸 uricAcid 使用 μmol/L，估算肾小球滤过率 egfr 使用 mL/min/1.73m²。按化验单输入数值，不计算、不换算单位。recordedAt 为化验时间。
 - medicine {name:药名可选最多60字,dose:数量可选 0.01–9999,unit:'片'|'粒'|'毫升'|'袋'|'支'|'毫克'|'单位'|'次' 可选,category:'降压'|'降糖'|'调脂'|'其他' 可选} 有药名或照片即可，剂量填写时须有单位

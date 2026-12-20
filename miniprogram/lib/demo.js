@@ -10,6 +10,8 @@ const users = [
 ]
 const links = []
 const records = []
+// 基本信息与账号分开保存，避免通过登录资料、绑定列表或问答携带。
+const basics = new Map()
 let current = null
 let sequence = 0
 let nextDoctorCode = 730000
@@ -99,13 +101,39 @@ function canRead(patientId) {
 }
 
 // 微信小程序的运行环境不依赖浏览器 URLSearchParams。
-function recordPage(query) {
+function queryParams(query) {
   const params = {}
   for (const pair of query.split('&')) {
     const [key, value] = pair.split('=')
     if (['patientId', 'limit', 'offset'].includes(key)) params[key] = decodeURIComponent(value || '')
   }
-  const { patientId = current.id, offset = '0', limit = '100' } = params
+  return params
+}
+
+function saveBasics(data) {
+  requireRole('patient')
+  check(data && typeof data === 'object' && !Array.isArray(data), '请检查基本信息')
+  const result = {}
+  for (const key of Object.keys(data)) {
+    const value = data[key]
+    if (key === 'height') {
+      check(Number.isFinite(value) && value > 0 && value <= 300, '身高须大于 0 且不超过 300 厘米')
+    } else if (key === 'birthYear') {
+      const year = Number(now().slice(0, 4))
+      check(Number.isInteger(value) && value >= 1900 && value <= year, '出生年须在 1900 至 ' + year + ' 年之间')
+    } else if (key === 'sex') {
+      check(value === '男' || value === '女', '请选择性别或留空')
+    } else {
+      throw new Error('不支持的基本信息字段')
+    }
+    result[key] = value
+  }
+  basics.set(current.id, result)
+  return copy(result)
+}
+
+function recordPage(query) {
+  const { patientId = current.id, offset = '0', limit = '100' } = queryParams(query)
   check(canRead(patientId), '您没有查看这些记录的权限')
   check(/^\d+$/.test(offset) && /^\d+$/.test(limit) && +limit >= 1 && +limit <= 100, '分页参数有误')
   return copy(records.filter(row => row.patientId === patientId)
@@ -116,6 +144,11 @@ async function get(path) {
   requireRole()
   const [route, query = ''] = path.split('?')
   if (route === '/records') return recordPage(query)
+  if (route === '/basics') {
+    const { patientId = current.id } = queryParams(query)
+    check(canRead(patientId), '您没有查看这些基本信息的权限')
+    return copy(basics.get(patientId) || {})
+  }
   if (route === '/care') return copy({ user: current, links: links.filter(isParticipant).map(linkView) })
   const code = route.match(/^\/doctors\/(\d{6})$/)
   if (code) return copy(findDoctor(code[1]))
@@ -154,6 +187,7 @@ function answer(id, text) {
 }
 
 function deleteAccount() {
+  basics.delete(current.id)
   for (let i = links.length - 1; i >= 0; i--) {
     if (isParticipant(links[i])) links.splice(i, 1)
   }
@@ -166,6 +200,7 @@ function deleteAccount() {
 
 async function post(path, body = {}) {
   requireRole()
+  if (path === '/basics') return saveBasics(body)
   const link = path.match(/^\/links\/([^/]+)\/(approve|reject|cancel|unbind|questions)$/)
   const reply = path.match(/^\/questions\/([^/]+)\/answer$/)
   const remove = path.match(/^\/records\/([^/]+)\/delete$/)
@@ -210,6 +245,10 @@ async function createRecord({ type, recordedAt, data, note }, photoPath) {
   const date = new Date(String(recordedAt).replace(' ', 'T') + ':00Z')
   check(Number.isFinite(date.getTime()) && date.toISOString().slice(0, 16).replace('T', ' ') === recordedAt, '请检查记录日期和时间')
   check(data && typeof data === 'object', '请填写记录')
+  if (type === 'weight') {
+    check(!photoPath, '仅用药记录可附照片')
+    check(Object.keys(data).length === 1 && Number.isFinite(data.weight), '请填写体重')
+  }
   if (type === 'medicine') {
     field(data.name, 60, '药名')
     if (data.dose !== undefined || data.unit !== undefined) check(units.includes(data.unit), '请选择用药单位')
@@ -230,6 +269,7 @@ async function photo(recordId) {
 
 function seed() {
   const [main, pending, , opened] = users
+  basics.set(main.id, { height: 160, birthYear: 1962, sex: '女' })
   links.push({
     id: nextId(), doctor: opened, patient: pending, status: 'pending', createdAt: now(1), questions: []
   }, {
@@ -247,6 +287,7 @@ function seed() {
       const stamp = day + ' ' + time
       if (stamp <= today) addRecord(main.id, type, stamp, data)
     }
+    if (i >= 1 && i <= 5) put('07:00', 'weight', { weight: [60.8, 60.9, 60.7, 61.2, 61][i - 1] })
     put('07:10', 'pressure', { sys: [124, 127, 123, 126, 128, 125, 130, 128][i], dia: 76 + i % 4, pulse: 70 + i % 5 })
     put('07:15', 'glucose', { value: [5.5, 5.6, 5.4, 5.7, 5.9, 5.5, 5.8, 5.6][i], period: '空腹' })
     put('08:00', 'medicine', { name: '示例降压药', dose: 1, unit: '片', category: '降压' })

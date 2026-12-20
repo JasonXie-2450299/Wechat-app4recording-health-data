@@ -7,6 +7,50 @@
     <view wx:if="{{!user.verified}}" class="note">请向运营方出示医生码并线下核实执业身份。核验通过后重新进入「我的患者」。<text wx:if="{{contact}}">联系渠道为 {{contact}}。</text></view>
     <view wx:else class="note">仅将医生码提供给就诊患者。审核申请时，请与患者核对称呼。</view>
   </view>
+  <view class="card basics" wx:if="{{user.role==='patient'}}">
+    <view class="row">基本信息
+      <button wx:if="{{basics && !draft}}" class="basics-edit" bindtap="editBasics">编辑</button>
+      <button wx:if="{{draft}}" class="basics-clear" disabled="{{busy}}" bindtap="clearBasics">清空</button>
+    </view>
+    <block wx:if="{{draft}}">
+      <view class="note basics-note">各项均可选填。保存后，已绑定的医生可查看。留空并保存可删除对应信息。</view>
+      <view class="basics-field">
+        <text>身高</text>
+        <view class="basics-input">
+          <input type="digit" data-key="height" aria-label="身高（厘米）" placeholder="选填" value="{{draft.height}}" disabled="{{busy}}" bindinput="updateBasics"/>
+          <text>cm</text>
+        </view>
+      </view>
+      <view class="basics-field">
+        <text>出生年</text>
+        <view class="basics-input">
+          <input type="number" data-key="birthYear" aria-label="出生年" placeholder="四位年份" maxlength="4" value="{{draft.birthYear}}" disabled="{{busy}}" bindinput="updateBasics"/>
+          <text>年</text>
+        </view>
+      </view>
+      <view class="basics-field">
+        <text>性别</text>
+        <view class="basics-sex">
+          <button wx:for="{{sexes}}" wx:key="*this" data-sex="{{item}}" disabled="{{busy}}" class="{{draft.sex===item?'selected':''}}" aria-pressed="{{draft.sex===item}}" bindtap="updateBasics">{{item}}</button>
+        </view>
+      </view>
+      <view class="note basics-error" wx:if="{{basicsError}}">{{basicsError}}</view>
+      <view class="basics-actions">
+        <button class="secondary basics-cancel" disabled="{{busy}}" bindtap="cancelBasics">取消</button>
+        <button class="primary basics-save" disabled="{{busy}}" loading="{{busy}}" bindtap="saveBasics">保存</button>
+      </view>
+    </block>
+    <view wx:elif="{{basics}}" class="basics-values">
+      <view><text>身高</text>{{basics.height ? basics.height+' cm' : '未填写'}}</view>
+      <view><text>出生年</text>{{basics.birthYear ? basics.birthYear+' 年' : '未填写'}}</view>
+      <view><text>性别</text>{{basics.sex || '未填写'}}</view>
+    </view>
+    <block wx:elif="{{basicsError}}">
+      <view class="note basics-error">{{basicsError}}</view>
+      <button class="secondary" bindtap="loadBasics">重新加载</button>
+    </block>
+    <view class="note" wx:else>正在加载基本信息…</view>
+  </view>
   <view class="card">
     <view class="row">大字版<switch color="#126c60" aria-label="大字版" checked="{{large}}" bindchange="resize"/></view>
     <view class="note">放大文字和操作按钮，方便阅读与记录。</view>

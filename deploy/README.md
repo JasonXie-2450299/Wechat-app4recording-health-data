@@ -14,6 +14,8 @@
 | systemd 单元 | `/etc/systemd/system/xinan-health.service` |
 | 服务器本机健康检查 | `http://127.0.0.1:8921/api/v1/health` |
 
+基本信息保存在现有加密用户资料的 `basics` 字段内，体重用独立的 `weight` 记录保存。两者均无需变更表结构。更新服务器时成对部署 `backend/app.py` 和 `backend/validation.py`，重启服务后再更新微信客户端。回退时须保留 `public()` 中对可返回字段的限制，避免旧代码将基本信息带入登录、绑定列表或问答。可在隔离测试库运行 `python -m unittest discover -s backend` 验证授权、清空和解绑行为。
+
 在服务器本机检查服务。
 
 ```bash

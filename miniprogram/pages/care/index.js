@@ -124,7 +124,7 @@ Page({
     if (!link) return
     const name = this.data.doctor ? link.patient.name : link.doctor.name
     const actions = {
-      approve: ['同意绑定', '请核实「' + name + '」是您的患者。绑定后您可以查看对方的健康记录和用药照片。', '已同意绑定'],
+      approve: ['同意绑定', '请核实「' + name + '」是您的患者。绑定后您可以查看对方的基本信息、健康记录和用药照片。', '已同意绑定'],
       reject: ['拒绝申请', '拒绝「' + name + '」的申请后，对方仍可再次申请。', '已拒绝申请'],
       cancel: ['撤回申请', '确定撤回发给「' + name + '」的绑定申请吗？', '已撤回申请'],
       unbind: ['解除绑定', '与「' + name + '」解绑后，医生不能再查看患者记录，本次问答将永久删除。患者的个人记录会保留。', '已解除绑定']

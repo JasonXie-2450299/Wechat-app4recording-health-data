@@ -14,6 +14,7 @@
       </view>
     </view>
     <view wx:if="{{type === 'lipid'}}" class="muted hint">按化验单填写至少一项，单位为 mmol/L。</view>
+    <view wx:if="{{type === 'weight'}}" class="muted hint">按千克（公斤）填写，可保留小数。</view>
     <view wx:if="{{type === 'renal'}}" class="muted hint">请核对化验单上的单位，至少填写一项。未检测的项目留空，eGFR 按报告填写。</view>
     <view wx:for="{{fields}}" wx:key="key" class="reading">
       <view class="caption">{{item.label}}<text wx:if="{{item.short}}" class="abbr"> {{item.short}}</text></view>

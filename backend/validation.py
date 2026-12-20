@@ -29,6 +29,26 @@ def field(body, key, limit=500, required=True):
     return value
 
 
+def positive_measurement(value, limit, label):
+    require(type(value) in (int, float) and 0 < value <= limit and math.isfinite(value),
+            f"{label}应大于 0 且不超过 {limit}")
+    return value
+
+
+def patient_basics(data):
+    require(isinstance(data, dict) and data.keys() <= {"height", "birthYear", "sex"},
+            "基本信息仅支持身高、出生年份和性别")
+    if "height" in data:
+        positive_measurement(data["height"], 300, "身高（厘米）")
+    if "birthYear" in data:
+        year = datetime.now(CST).year
+        require(type(data["birthYear"]) is int and 1900 <= data["birthYear"] <= year,
+                f"出生年份请填写 1900 至 {year} 的整数")
+    if "sex" in data:
+        require(data["sex"] in ("男", "女"), "性别请选择男或女")
+    return data
+
+
 def record(body, has_photo):
     kind = body.get("type")
     src = body.get("data")
@@ -59,6 +79,9 @@ def record(body, has_photo):
         require(data["sys"] > data["dia"], "请核对高压和低压")
         if "pulse" in src:
             number("pulse", 20, 300, True)
+    elif kind == "weight":
+        require(src.keys() == {"weight"}, "请仅填写体重（千克）")
+        data["weight"] = positive_measurement(src["weight"], 1000, "体重（千克）")
     elif kind == "glucose":
         number("value", 0.1, 100)
         choice("period", ("空腹", "餐后", "睡前", "其他"))
