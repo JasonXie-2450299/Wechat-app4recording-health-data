@@ -1,0 +1,46 @@
+<template name="editor">
+  <textarea class="qa-draft" placeholder="{{doctor ? '填写回复，提交后不能修改' : '写下问题，说明发生时间和感受'}}" aria-label="{{doctor ? '回复内容' : '问题内容'}}" value="{{draft}}" bindinput="onDraft" maxlength="500" disabled="{{sending}}" cursor-spacing="64" show-confirm-bar="{{false}}" />
+  <view class="qa-row qa-tools">
+    <voice-input context="{{replying}}" bind:result="onVoice" />
+    <text class="qa-detail">{{draft.length}} / 500</text>
+  </view>
+  <view class="qa-row qa-actions">
+    <button wx:if="{{doctor}}" class="secondary" disabled="{{sending}}" bindtap="reply">取消</button>
+    <button class="primary" bindtap="send" disabled="{{sending || !draft}}" loading="{{sending}}">{{doctor ? '发送回复' : '发送问题'}}</button>
+  </view>
+</template>
+<view class="page {{large ? 'large' : ''}}">
+  <view wx:if="{{loading}}" class="qa-empty muted">正在加载问答…</view>
+  <view wx:elif="{{error}}" class="card">
+    <view class="qa-text">{{error}}</view>
+    <button class="secondary qa-reply" bindtap="reload">重试</button>
+  </view>
+  <block wx:elif="{{link}}">
+    <view class="title">{{doctor ? link.patient.name : link.doctor.name}}</view>
+    <view class="subtitle" wx:if="{{!doctor}}">{{link.doctor.clinic}}</view>
+    <view class="qa-tip" wx:if="{{!doctor}}">医生可能无法及时回复。紧急情况请立即就医。</view>
+    <view class="card qa-panel" wx:if="{{!doctor && link.doctor.qaEnabled}}">
+      <view class="qa-heading">向医生提问</view>
+      <template is="editor" data="{{doctor, draft, sending, replying}}" />
+    </view>
+    <view class="qa-detail qa-panel" wx:elif="{{!link.doctor.qaEnabled}}">{{doctor ? '已暂停新提问，您仍可回复已有问题。' : '医生已暂停新提问，您可以查看之前的问答。'}}</view>
+    <view class="qa-row qa-history">
+      <view class="qa-heading">问答记录 · {{filter ? unanswered : questions.length}}</view>
+      <button class="qa-filter" wx:if="{{doctor && unanswered}}" bindtap="filterQuestions">{{filter ? '查看全部' : '仅看待回复'}}</button>
+    </view>
+    <view class="qa-empty muted" wx:if="{{!questions.length}}">暂时没有提问</view>
+    <block wx:for="{{questions}}" wx:key="id">
+      <view wx:if="{{!filter || !item.answer}}" class="card qa-panel">
+        <view class="qa-detail">{{doctor ? '患者提问' : '我的提问'}} · {{item.createdAt}}</view>
+        <view class="qa-text">{{item.text}}</view>
+        <view class="qa-answer" wx:if="{{item.answer}}">
+          <view class="qa-detail">{{doctor ? '我的回复' : '医生回复'}} · {{item.answeredAt}}</view>
+          <view class="qa-text">{{item.answer}}</view>
+        </view>
+        <template wx:elif="{{doctor && replying === item.id}}" is="editor" data="{{doctor, draft, sending, replying}}" />
+        <button class="secondary qa-reply" wx:elif="{{doctor}}" disabled="{{sending}}" bindtap="reply" data-id="{{item.id}}">回复患者</button>
+        <view wx:else class="qa-pending">等待医生回复</view>
+      </view>
+    </block>
+  </block>
+</view>

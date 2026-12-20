@@ -1,0 +1,59 @@
+<view class="page login {{large?'large':''}}">
+  <view class="top">
+    <image class="logo" src="/assets/brand.png"/><text>心安手记</text>
+    <button class="zoom" bindtap="largeMode">{{large?'标准版':'大字版'}}</button>
+  </view>
+  <view class="intro">
+    <view class="title">{{register?'创建个人账号':'记下每天的健康变化'}}</view>
+    <view class="subtitle">{{register?'选择身份，填写必要信息。':'记录指标、用药和感受，就诊时一起回顾。'}}</view>
+  </view>
+  <block wx:if="{{demo && !register}}">
+    <view class="callout">演示版 · 仅用虚构资料，请勿录入真实病情或照片。退出进程后记录清空。</view>
+    <view class="section">选择体验身份</view>
+    <button wx:for="{{examples}}" wx:key="id" data-id="{{item.id}}" bindtap="example" class="card sample">
+      <view class="badge {{item.role}}">{{item.role==='doctor'?'医':'患'}}</view>
+      <view class="who">
+        <view class="person">{{item.name}}</view>
+        <view class="small">{{item.role==='doctor'?'医生码 '+item.code+' · '+(item.qaEnabled?'已开放提问':'已暂停提问'):(item.id==='p1'?'含示例记录，可体验就诊汇总':(item.id==='p2'?'可体验申请审批':'可体验绑定医生'))}}</view>
+      </view>
+      <text class="chevron">›</text>
+    </button>
+    <button class="secondary create" bindtap="toggleForm">注册新的体验账号</button>
+    <button bindtap="privacy" class="link foot">隐私说明</button>
+  </block>
+  <block wx:else>
+    <view wx:if="{{demo}}" class="callout">演示账号仅本次有效，请使用虚构资料。</view>
+    <view wx:if="{{diagnostic}}" class="callout">
+      联调环境 · 数据会保存到服务器，请只用虚构资料。
+      <button wx:if="{{!register}}" class="link" bindtap="diagnose" disabled="{{busy}}">检查云端连接</button>
+      <view wx:if="{{status && !register}}">{{status}}</view>
+    </view>
+    <view class="card">
+      <block wx:if="{{register}}">
+        <view class="roles">
+          <button data-role="patient" bindtap="select" class="{{role==='patient'?'selected':''}}">我是患者</button>
+          <button data-role="doctor" bindtap="select" class="{{role==='doctor'?'selected':''}}">我是医生</button>
+        </view>
+        <view class="field">{{role==='doctor'?'医生姓名':'您的称呼'}}</view>
+        <input class="box" data-key="name" value="{{name}}" bindinput="update" maxlength="30" placeholder="{{role==='doctor'?'请填写执业姓名':'可填写昵称'}}"/>
+        <block wx:if="{{role==='doctor'}}">
+          <view class="field">医院及科室</view>
+          <input class="box" data-key="clinic" value="{{clinic}}" bindinput="update" maxlength="80" placeholder="请填写执业机构及科室"/>
+          <view class="small">{{demo?'演示版模拟核验通过。':'运营方核验医生身份后方可绑定患者。'}}</view>
+        </block>
+      </block>
+      <view wx:else class="muted">用微信安全登录。首次使用时可注册为患者或医生。</view>
+      <view class="agree">
+        <button class="agree-row" data-key="consent" bindtap="check"><text class="check {{consent?'on':''}}">{{consent?'✓':''}}</text>我已阅读并同意</button>
+        <button class="link" bindtap="privacy">《隐私说明》</button>
+      </view>
+      <button wx:if="{{register}}" class="agree-row extra" data-key="sensitive" bindtap="check">
+        <text class="check {{sensitive?'on':''}}">{{sensitive?'✓':''}}</text>
+        <view>{{role==='patient'?'我单独同意为自我管理和就诊沟通，保存与处理我主动提交的健康数据及药物照片。共享给医生需另行授权。':'我同意为医生核验与医患沟通处理执业资料和问答，按医生码向患者展示姓名及执业机构。'}}</view>
+      </button>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="primary" disabled="{{busy}}" loading="{{busy}}" bindtap="submit">{{register?'确认注册':'微信登录'}}</button>
+    </view>
+    <button wx:if="{{demo}}" class="link foot" bindtap="toggleForm">返回体验账号</button>
+  </block>
+</view>

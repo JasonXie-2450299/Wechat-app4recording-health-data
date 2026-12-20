@@ -1,0 +1,18 @@
+page { background: #f4f7f5; color: #183832; font-size: 30rpx; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+view, input, textarea, button, scroll-view { box-sizing: border-box; }
+button { width: auto; margin: 0; padding: 0; min-height: 88rpx; font-size: inherit; line-height: 1.45; color: inherit; background: transparent; font-weight: 500; border-radius: 0; }
+button::after { border: 0; }
+button[disabled] { opacity: .6; }
+.button-hover { opacity: .74; }
+.page { padding: 32rpx 32rpx calc(200rpx + env(safe-area-inset-bottom)); }
+.title { font-size: 46rpx; line-height: 1.32; font-weight: 700; overflow-wrap: anywhere; }
+.subtitle { font-size: 29rpx; margin-top: 10rpx; color: #60756f; overflow-wrap: anywhere; }
+.card { background: #fff; border: 1rpx solid #e3ede7; border-radius: 30rpx; padding: 30rpx; box-shadow: 0 4rpx 16rpx rgba(39,77,66,.025); }
+.primary, .secondary { width: 100%; min-height: 98rpx; padding: 20rpx 24rpx; font-size: 32rpx; border-radius: 22rpx; font-weight: 600; line-height: 1.5; display: flex; justify-content: center; align-items: center; }
+.primary, .primary[disabled] { color: white; background: #126c60; }
+.secondary, .secondary[disabled] { color: #126c60; background: #e1f1eb; }
+.muted { color: #60756f; }
+.large { font-size: 38rpx; }
+.large .title { font-size: 54rpx; }
+.large .subtitle { font-size: 35rpx; }
+.large .primary, .large .secondary { min-height: 112rpx; font-size: 38rpx; }

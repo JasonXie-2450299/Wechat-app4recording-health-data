@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>心安手记 · 离线演示</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; color:#193e37; font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif; background:radial-gradient(circle at 75% 40%,#d7eee5,transparent 48%),#f3f7f5; display:flex; justify-content:center; align-items:center; gap:clamp(32px,8vw,145px); height:100dvh }
+    button,input,select,textarea { font:inherit; color:inherit; background:transparent; padding:0; border:none }
+    button { cursor:pointer }
+    button:disabled { cursor:default; opacity:.55 }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:2px solid #41a792; outline-offset:2px }
+    button:active { opacity:.75 }
+    aside { width:280px; max-height:100%; overflow:auto }
+    .preview-label { display:flex; align-items:center; gap:8px; color:#166d5e; font-weight:600; font-size:14px }
+    .preview-label::before { content:""; width:8px; height:8px; background:#31947d; border-radius:50% }
+    aside h1 { margin:9px 0 13px; font-size:42px; font-weight:700; letter-spacing:2px }
+    aside p { margin:0 0 26px; color:#43625c; line-height:1.85 }
+    aside label { display:block; margin-bottom:10px; font-weight:600 }
+    #roles { border:1px solid #bdd8cf; border-radius:12px; padding:11px; width:100%; background:white; cursor:pointer }
+    aside small { display:block; color:#48625c; font-size:14px; margin-top:18px; line-height:1.8 }
+    .compact { display:none }
+    #device { width:414px; height:min(886px,calc(100dvh - 32px)); border:6px solid #24433e; border-radius:36px; overflow:hidden; box-shadow:0 20px 65px #245d5024; background:#f5f9f7; display:flex; flex-direction:column }
+    #bar { height:46px; background:#fff; line-height:46px; position:relative; text-align:center; font-size:16px; font-weight:600; flex:none }
+    #back { position:absolute; left:0; top:0; width:55px; height:46px; font-size:26px; line-height:44px }
+    #capsule { position:absolute; height:28px; right:11px; top:9px; display:flex; align-items:center; padding:0 10px; gap:10px; border:1px solid #dce5df; border-radius:16px; color:#24433e }
+    #capsule b { position:relative; width:4px; height:4px; background:currentColor; border-radius:100%; margin:0 8px; box-shadow:-7px 0 0 currentColor,7px 0 0 currentColor }
+    #capsule i { width:14px; height:14px; border:2px solid; border-radius:100%; background:radial-gradient(circle, currentColor 2px, transparent 3px) }
+    #capsule span { height:15px; border-left:1px solid #dce5df }
+    #viewport { position:relative; transform:translateZ(0); flex:1; min-height:0; overflow:hidden }
+    #screen { width:100%; height:100%; overflow:auto; scrollbar-width:none; overscroll-behavior:contain }
+    view,scroll-view,picker,swiper,swiper-item,rich-text { display:block }
+    text { display:inline }
+    :where(#screen) button { display:block; position:relative; text-align:center }
+    :where(#screen) input,:where(#screen) textarea { display:block; width:100%; min-width:0; resize:none }
+    #screen input::placeholder,#screen textarea::placeholder { color:#70837d; font-weight:400 }
+    #screen img { vertical-align:middle }
+    #screen [data-tap],#screen [role=switch],#screen label { cursor:pointer }
+    #screen picker { position:relative; min-width:0 }
+    #screen picker>input,#screen picker>select { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100% }
+    #screen input[role=switch] { appearance:none; width:48px; height:28px; border-radius:20px; padding:3px; background:#d8e1de; flex:none; margin:0 }
+    #screen input[role=switch]::before { content:""; display:block; background:white; width:22px; height:22px; border-radius:100%; box-shadow:0 2px 5px #213b3433; transition:transform .15s }
+    #screen input[role=switch]:checked { background:#126c60 }
+    #screen input[role=switch]:checked::before { transform:translateX(20px) }
+    #screen input[type=checkbox]:not([role]) { display:inline-block; width:20px; height:20px; vertical-align:middle; accent-color:#126c60 }
+    #toast { position:absolute; z-index:9999; top:45%; left:50%; transform:translate(-50%,-50%); max-width:88%; width:max-content; color:white; font-size:15px; padding:13px 19px; border-radius:12px; background:#1f3131ee; pointer-events:none }
+    #modal { position:absolute; z-index:9998; inset:0; background:#1027206b; display:grid; align-items:center; justify-items:center }
+    #modal[hidden] { display:none }
+    #panel { width:85%; border-radius:20px; background:white; padding:21px; overflow:auto; max-height:90%; word-break:break-word }
+    #panel h2 { font-size:19px; margin:0 0 12px }
+    #panel p { margin:0 0 18px; white-space:pre-wrap }
+    #panel button { padding:11px 5px; display:block; border-top:1px solid #e4ede9; width:100%; color:#126c60; font-weight:600; font-size:17px }
+    #panel img { display:block; max-width:100%; max-height:60dvh; margin:0 auto }
+    @media(max-width:810px) {
+      body { flex-direction:column; gap:0; background:#f3f7f5 }
+      aside { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; width:min(100%,480px) }
+      .preview-label { font-size:12px; gap:5px }
+      aside h1,aside p,aside label,aside small { display:none }
+      .compact { display:block; font-size:11px; color:#47635c }
+      #roles { width:43%; padding:6px; font-size:13px }
+      #device { width:min(100%,480px); height:auto; flex:1; border:none; border-radius:0; box-shadow:none }
+    }
+  </style>
+  <style id="wxstyles"></style>
+</head>
+<body>
+  <aside>
+    <div>
+      <div class="preview-label">浏览器离线演示</div>
+      <div class="compact">请用虚构信息，刷新后清空</div>
+    </div>
+    <h1>心安手记</h1>
+    <p>用林阿姨的身份记一次血压，向李医生提问。再切换到李医生，查看刚才的记录并回复。</p>
+    <label for="roles">切换体验身份</label>
+    <select id="roles" aria-label="切换体验身份"></select>
+    <small>请勿录入真实信息或照片。演示数据仅在当前页面有效，刷新即可重置。微信登录和微信语音插件需在微信内体验。</small>
+  </aside>
+  <section id="device">
+    <header id="bar">
+      <button aria-label="返回" id="back" hidden>‹</button>
+      <span id="barTitle">心安手记</span>
+      <div id="capsule" aria-hidden="true"><b></b><span></span><i></i></div>
+    </header>
+    <div id="viewport">
+      <main id="screen"></main>
+      <div id="modal" role="dialog" aria-modal="true" hidden><section id="panel"></section></div>
+      <div id="toast" role="status" hidden></div>
+    </div>
+  </section>
+  <script>
+  (function () {
+    /*BUNDLE*/
+  })()
+  </script>
+</body>
+</html>

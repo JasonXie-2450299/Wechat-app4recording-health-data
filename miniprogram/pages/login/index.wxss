@@ -1,0 +1,35 @@
+.login { padding-top: 28rpx; padding-bottom: 68rpx; }
+.login button.zoom, .login .agree button { width:auto; margin-right:0; }
+.login .agree button { margin-left:0; }
+.login button.primary, .login button.extra, .login .callout button.link { width:100%; }
+.login .callout button.link { justify-content:center; }
+.top, .sample, .agree, .roles, .agree-row { display:flex; align-items:center; }
+.top { font-size:38rpx; font-weight:700; }
+.logo { width:78rpx; height:78rpx; margin-right:18rpx; }
+.zoom { margin-left:auto; color:#126c60; font-size:30rpx; padding:14rpx 24rpx; background:#e0eee9; border-radius:50rpx; min-height:72rpx; }
+.intro { margin:48rpx 0 32rpx; }
+.callout { background:#e1f0eb; padding:22rpx 26rpx; border-radius:20rpx; color:#245e52; font-size:27rpx; margin-bottom:30rpx; }
+.section { font-weight:650; font-size:33rpx; margin:38rpx 0 20rpx; }
+button.sample { margin:0 0 16rpx; padding:24rpx; text-align:left; width:100%; }
+.badge { width:82rpx; height:82rpx; line-height:82rpx; background:#e0f3eb; color:#126c60; border-radius:50%; text-align:center; font-weight:bold; }
+.badge.doctor { background:#e6effc; color:#3269a0; }
+.who { margin:0 22rpx; flex:1; min-width:0; }
+.person { font-size:33rpx; font-weight:600; word-break:break-all; }
+.small { font-weight:400; margin-top:4rpx; font-size:26rpx; color:#60756f; }
+.chevron { font-size:48rpx; color:#75968c; font-weight:400; }
+.create { margin-top:30rpx; }
+.roles { padding:8rpx; border-radius:22rpx; background:#eef3f1; }
+.roles button { width:50%; color:#60756f; line-height:88rpx; }
+.roles .selected { color:#fff; background:#126c60; border-radius:18rpx; }
+.field { margin:28rpx 0 12rpx; font-weight:600; }
+.box { background:#f5f8f7; height:94rpx; border:2rpx solid #d5e2dc; padding:0 16rpx; border-radius:18rpx; font-size:inherit; }
+.agree { flex-wrap:wrap; margin:26rpx 0; }
+.agree-row { text-align:left; font-weight:400; }
+.check { flex:none; margin-right:14rpx; width:42rpx; height:42rpx; line-height:38rpx; font-size:32rpx; text-align:center; color:white; border-radius:12rpx; border:2rpx solid #739790; }
+.on { background:#126c60; border-color:#126c60; }
+.extra { margin-bottom:38rpx; align-items:flex-start; color:#42645e; }
+.link { color:#126c60; display:flex; align-items:center; }
+.foot { margin:18rpx auto; justify-content:center; }
+.error { color:#ac4933; margin:12rpx 0; }
+.large .small, .large .callout, .large .zoom { font-size:33rpx; }
+.large .person,.large .section { font-size:39rpx; }

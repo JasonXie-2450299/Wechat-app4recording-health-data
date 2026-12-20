@@ -1,0 +1,6 @@
+<view class="nav {{large?'big':''}}">
+  <button wx:for="{{items}}" wx:key="key" class="nav-item {{current===item.key?'selected':''}}" data-key="{{item.key}}" bindtap="go">
+    <image class="nav-icon" src="/assets/{{item.key}}{{current===item.key?'-active':''}}.png" />
+    <text>{{item.label}}</text>
+  </button>
+</view>

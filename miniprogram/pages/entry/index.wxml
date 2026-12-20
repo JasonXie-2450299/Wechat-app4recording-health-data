@@ -1,0 +1,94 @@
+<view class="page record-entry {{large ? 'large' : ''}}">
+  <view class="head-row">
+    <view class="entry-icon {{type}}"><image wx:if="{{type}}" src="/assets/{{type}}.png" /></view>
+    <view class="title">记录{{title}}</view>
+    <button class="bare" bindtap="switchType">换一项 ▾</button>
+  </view>
+
+  <view class="card entry-card">
+    <view wx:if="{{type === 'glucose'}}" class="section">
+      <view class="caption">测量时段</view>
+      <view class="choices">
+        <button wx:for="{{periods}}" wx:key="*this" class="chip {{values.period === item ? 'chosen' : ''}}"
+          data-key="period" data-value="{{item}}" bindtap="chooseOption">{{item}}</button>
+      </view>
+    </view>
+    <view wx:if="{{type === 'lipid'}}" class="muted hint">按化验单填写至少一项，单位为 mmol/L。</view>
+    <view wx:for="{{fields}}" wx:key="key" class="reading">
+      <view class="caption">{{item.label}}<text wx:if="{{item.short}}" class="abbr"> {{item.short}}</text></view>
+      <view class="input-box">
+        <input type="{{type === 'pressure' ? 'number' : 'digit'}}" value="{{values[item.key] || ''}}"
+          aria-label="{{item.label}}，单位{{item.unit}}" data-key="{{item.key}}" bindinput="updateField"
+          placeholder="{{item.optional ? '选填' : '请输入数值'}}" placeholder-class="example" maxlength="12" />
+        <text class="unit">{{item.unit}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{type === 'medicine'}}">
+      <view class="caption">药盒照片或药名，任选其一</view>
+      <view class="hint muted">拍清药名和规格，避开姓名、病历号等信息。</view>
+      <view wx:if="{{photo}}" class="photo-row">
+        <image src="{{photo}}" mode="aspectFill" bindtap="viewPhoto" aria-label="预览药品照片" />
+        <button class="bare" bindtap="choosePhoto" loading="{{selecting}}">换照片</button>
+        <button class="bare remove" bindtap="clearPhoto">移除</button>
+      </view>
+      <button wx:else class="upload" bindtap="choosePhoto" loading="{{selecting}}">＋ 拍照或从相册选择</button>
+      <view class="input-box">
+        <input value="{{values.name || ''}}" aria-label="药名" placeholder="输入药名" placeholder-class="example"
+          maxlength="60" data-key="name" bindinput="updateField" />
+      </view>
+      <view class="section">
+        <view class="caption">本次用量 <text class="abbr">选填</text></view>
+        <view class="dose-row">
+          <view class="input-box">
+            <input value="{{values.dose || ''}}" aria-label="本次用量" type="digit" placeholder="半片填 0.5" placeholder-class="example"
+              maxlength="12" data-key="dose" bindinput="updateField" />
+          </view>
+          <picker range="{{units}}" value="{{unitIndex || 0}}" bindchange="changeUnit" aria-label="剂量单位">
+            <view class="picker-cell">{{values.unit || '片'}} ▾</view>
+          </picker>
+        </view>
+      </view>
+      <view class="section">
+        <view class="caption">用药类别 <text class="abbr">选填</text></view>
+        <view class="choices">
+          <button wx:for="{{categories}}" wx:key="*this" class="chip {{values.category === item ? 'chosen' : ''}}"
+            data-key="category" data-value="{{item}}" bindtap="chooseOption">{{item}}</button>
+        </view>
+      </view>
+    </block>
+    <block wx:if="{{type === 'symptom'}}">
+      <view class="caption">与之前相比，感觉怎么样？</view>
+      <view class="choices symptom-options">
+        <button wx:for="{{changes}}" wx:key="*this" class="chip {{values.change === item ? 'chosen' : ''}}"
+          data-key="change" data-value="{{item}}" bindtap="chooseOption">{{item}}</button>
+      </view>
+      <view class="section">
+        <view class="caption">具体感受 <text class="abbr">选填</text></view>
+        <textarea value="{{values.detail || ''}}" placeholder-class="example" aria-label="具体感受"
+          placeholder="哪里不舒服？何时开始、持续多久？" maxlength="500" data-key="detail" bindinput="updateField" />
+        <voice-input context="{{type}}" bind:result="onVoice" />
+      </view>
+    </block>
+  </view>
+
+  <view class="card entry-card">
+    <view class="caption">{{type === 'medicine' ? '用药' : (type === 'symptom' ? '记录' : '测量')}}时间 <text class="abbr">北京时间</text></view>
+    <view class="time-row">
+      <picker mode="date" value="{{date}}" end="{{today}}" data-key="date" bindchange="changeTime" aria-label="日期">
+        <view class="picker-cell">{{date}} ▾</view>
+      </picker>
+      <picker mode="time" value="{{time}}" data-key="time" bindchange="changeTime" aria-label="时间">
+        <view class="picker-cell">{{time}} ▾</view>
+      </picker>
+    </view>
+    <view wx:if="{{type !== 'symptom'}}" class="section">
+      <view class="caption">备注 <text class="abbr">选填</text></view>
+      <textarea value="{{values.note || ''}}" placeholder-class="example" aria-label="备注"
+        placeholder="{{type === 'glucose' ? '如餐后 2 小时' : '还有什么想告诉医生？'}}"
+        maxlength="500" data-key="note" bindinput="updateField" />
+      <voice-input context="{{type}}" bind:result="onVoice" />
+    </view>
+  </view>
+  <button class="primary save" loading="{{saving}}" disabled="{{saving || selecting}}" bindtap="save">{{saving ? '正在保存' : '保存' + title + '记录'}}</button>
+</view>

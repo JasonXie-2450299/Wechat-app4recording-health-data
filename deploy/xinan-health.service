@@ -1,0 +1,28 @@
+[Unit]
+Description=Xinan private health journal
+After=network.target
+
+[Service]
+Type=simple
+User=xinan-health
+Group=xinan-health
+WorkingDirectory=/opt/xinan-health
+EnvironmentFile=/etc/xinan-health.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/xinan-health/venv/bin/gunicorn --bind 127.0.0.1:8921 --workers 2 --timeout 40 --preload app:create_app()
+Restart=on-failure
+UMask=0077
+StateDirectory=xinan-health
+StateDirectoryMode=0700
+PrivateTmp=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

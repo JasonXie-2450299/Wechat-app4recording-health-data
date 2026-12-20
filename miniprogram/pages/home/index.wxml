@@ -1,0 +1,36 @@
+<view class="page dashboard {{large?'large':''}}">
+  <view class="row mast">
+    <view class="head">
+      <view class="day">{{date}}{{demo?' · 演示':''}}</view>
+      <view class="title">您好，{{name}}</view>
+    </view>
+    <button class="zoom" bindtap="zoom">{{large?'标准版':'大字版'}}</button>
+  </view>
+  <view class="today">
+    <image class="pulse" src="/assets/pulse.png" mode="aspectFit"/>
+    <view class="today-label">今日记录</view>
+    <view class="count">{{error || loading?'—':count}}<text> 条</text></view>
+    <button class="review" bindtap="history">就诊汇总与趋势 <text>›</text></button>
+  </view>
+  <view class="section">快速记录</view>
+  <view class="actions">
+    <button wx:for="{{actions}}" wx:key="key" class="action" data-type="{{item.key}}" bindtap="entry">
+      <view class="disc {{item.key}}"><image src="/assets/{{item.key}}.png"/></view>
+      <view>{{item.name}}</view>
+    </button>
+  </view>
+  <view class="row section"><text>最近记录</text><button class="more" bindtap="history">查看全部 ›</button></view>
+  <view class="card log">
+    <view wx:if="{{error}}" class="empty">{{error}}<button class="secondary" bindtap="refresh">重试</button></view>
+    <view wx:elif="{{loading}}" class="empty">正在读取记录…</view>
+    <view wx:elif="{{!recent.length}}" class="empty">还没有记录。点击上方图标，记下第一笔。</view>
+    <block wx:else>
+    <button wx:for="{{recent}}" wx:key="id" class="row line" data-type="{{item.type}}" bindtap="history">
+      <view class="mini {{item.type}}"><image src="/assets/{{item.type}}.png"/></view>
+      <view class="detail"><view class="entry-name">{{item.name}}</view><view>{{item.description}}</view></view>
+      <text class="when">{{item.when}}</text>
+    </button>
+    </block>
+  </view>
+  <bottom-nav current="home"/>
+</view>

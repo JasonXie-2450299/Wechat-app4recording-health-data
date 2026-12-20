@@ -1,0 +1,27 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/care/index",
+    "pages/history/index",
+    "pages/profile/index",
+    "pages/entry/index",
+    "pages/questions/index",
+    "pages/privacy/index"
+  ],
+  "window": {
+    "backgroundColor": "#f4f7f5",
+    "navigationBarBackgroundColor": "#f4f7f5",
+    "navigationBarTitleText": "心安手记",
+    "navigationBarTextStyle": "black",
+    "backgroundTextStyle": "dark"
+  },
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index",
+    "voice-input": "/components/voice-input/index"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
+}

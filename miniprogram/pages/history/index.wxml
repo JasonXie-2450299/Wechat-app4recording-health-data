@@ -1,0 +1,92 @@
+<view class="page history {{large ? 'large' : ''}} {{readOnly ? 'doctor-view' : ''}}">
+  <view class="head-row">
+    <view class="title">{{name ? name + '的记录' : '健康记录'}}</view>
+    <button wx:if="{{!readOnly}}" class="add" bindtap="add">＋ 记一笔</button>
+  </view>
+  <view wx:if="{{readOnly && name}}" class="subtitle">已绑定患者 · 仅可查看</view>
+
+  <view class="range">
+    <button wx:for="{{ranges}}" wx:key="days" class="segment {{days === item.days ? 'active' : ''}}"
+      data-days="{{item.days}}" bindtap="setRange">{{item.name}}</button>
+  </view>
+  <view class="filters">
+    <button wx:for="{{filters}}" wx:key="key" class="filter {{type === item.key ? 'selected' : ''}}"
+      data-type="{{item.key}}" bindtap="setType">
+      <image wx:if="{{item.key !== 'all'}}" src="/assets/{{item.key}}.png" />{{item.name}}
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card empty">正在读取记录…</view>
+  <view wx:elif="{{error}}" class="card empty">
+    <view>{{error}}</view>
+    <button class="secondary" bindtap="refresh">重新加载</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{type === 'glucose'}}" class="metric">
+      <text>测量时段</text>
+      <picker range="{{periodOptions}}" value="{{periodIndex}}" data-key="periodIndex" bindchange="setMetric">
+        <view class="metric-picker">{{periodOptions[periodIndex]}} ▾</view>
+      </picker>
+    </view>
+    <view wx:if="{{!total}}" class="card empty">
+      <view>所选范围内还没有记录</view>
+      <button wx:if="{{!readOnly}}" class="secondary" bindtap="add">添加记录</button>
+    </view>
+    <block wx:else>
+      <view wx:if="{{graph}}" class="card report">
+        <view class="head-row">
+          <view class="heading">{{type === 'pressure' ? '血压' : (type === 'glucose' ? '血糖' : '血脂')}}趋势</view>
+          <picker wx:if="{{type === 'lipid'}}" range="{{lipidOptions}}" range-key="short" value="{{lipidIndex}}"
+            data-key="lipidIndex" bindchange="setMetric">
+            <view class="metric-picker">{{lipidOptions[lipidIndex].short}} ▾</view>
+          </picker>
+        </view>
+        <view class="small">最近 {{graph.bars.length}} 次 · 从早到晚 · {{graph.unit}}</view>
+        <view wx:if="{{type === 'pressure'}}" class="legend">
+          <view class="dot"></view>收缩压<view class="dot low"></view>舒张压
+        </view>
+        <view wx:for="{{graph.bars}}" wx:key="id" class="bar-row">
+          <view class="when">{{item.when}}<text wx:if="{{item.period}}"> {{item.period}}</text></view>
+          <view class="bars">
+            <view class="bar" style="width: {{item.width}}%;"></view>
+            <view wx:if="{{type === 'pressure'}}" class="bar low" style="width: {{item.secondary}}%;"></view>
+          </view>
+          <view class="number">{{item.value}}</view>
+        </view>
+      </view>
+      <view wx:elif="{{summary.length}}" class="card report">
+        <view class="heading">就诊摘要</view>
+        <view wx:for="{{summary}}" wx:key="label" class="summary-row">
+          <view class="summary-label">{{item.label}}</view><view class="summary-value">{{item.value}}</view>
+        </view>
+      </view>
+
+      <view id="details" class="head-row list-label">
+        <view class="heading">记录明细</view>
+        <text class="small">共 {{total}} 条 · 北京时间</text>
+      </view>
+      <view wx:for="{{groups}}" wx:for-item="group" wx:key="date" class="group">
+        <view class="date">{{group.date}}</view>
+        <view class="card day">
+          <view wx:for="{{group.items}}" wx:key="id" class="record">
+            <view class="record-head">
+              <image src="/assets/{{item.type}}.png" />
+              <text>{{item.label}}</text><text class="small">{{item.time}}</text>
+              <button wx:if="{{!readOnly}}" class="remove" bindtap="remove" data-id="{{item.id}}" data-label="{{item.label}}">删除</button>
+            </view>
+            <view class="value">{{item.value}}</view>
+            <view class="detail" wx:if="{{item.detail}}">{{item.detail}}</view>
+            <view class="detail" wx:if="{{item.note}}">备注 · {{item.note}}</view>
+            <button wx:if="{{item.hasPhoto}}" class="view-photo" bindtap="viewPhoto" data-id="{{item.id}}">查看药品照片</button>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{pageCount > 1}}" class="pagination">
+        <button class="turn" disabled="{{page === 1}}" bindtap="changePage" data-step="-1">上一页</button>
+        <text>{{page}} / {{pageCount}}</text>
+        <button class="turn" disabled="{{page === pageCount}}" bindtap="changePage" data-step="1">下一页</button>
+      </view>
+    </block>
+  </block>
+  <bottom-nav wx:if="{{!readOnly}}" current="history" />
+</view>

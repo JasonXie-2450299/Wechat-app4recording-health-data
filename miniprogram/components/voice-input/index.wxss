@@ -1,0 +1,22 @@
+.voice { color: #126c60; font-size: 30rpx; }
+.hint { color: #60756f; font-size: 28rpx; line-height: 1.55; }
+.voice-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: #e3f4ed;
+  border-radius: 20rpx;
+  width: auto;
+  min-height: 88rpx;
+  line-height: 1.5;
+  padding: 14rpx 28rpx;
+  margin: 0;
+}
+.voice-button::after { border: none; }
+.actions { display: flex; gap: 16rpx; align-items: center; margin-top: 12rpx; }
+.stop { background: #a83c35; color: #fff; }
+.large .voice-button { min-height: 108rpx; font-size: 38rpx; }
+.large .hint { font-size: 34rpx; }

@@ -1,0 +1,12 @@
+<view class="voice {{large ? 'large' : ''}}">
+  <view wx:if="{{!enabled}}" class="hint">可点手机键盘上的麦克风说话，输入后请核对文字。</view>
+  <button class="voice-button" wx:elif="{{stage === 'idle'}}" bindtap="begin">语音输入</button>
+  <block wx:elif="{{stage === 'recording'}}">
+    <view class="hint">正在录音，最多 30 秒</view>
+    <view class="actions">
+      <button class="voice-button stop" bindtap="stop">停止录音</button>
+      <button class="voice-button" bindtap="cancel">放弃</button>
+    </view>
+  </block>
+  <button class="voice-button" wx:else disabled loading>{{stage === 'waiting' ? '正在转写' : '请稍候'}}</button>
+</view>

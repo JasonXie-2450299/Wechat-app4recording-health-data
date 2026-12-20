@@ -1,0 +1,56 @@
+.history.doctor-view { padding-bottom: calc(64rpx + env(safe-area-inset-bottom)); }
+.head-row, .record-head, .filters, .range, .summary-row, .bar-row, .legend, .metric, .pagination { display: flex; align-items: center; }
+.head-row, .metric, .pagination { justify-content: space-between; gap: 12rpx; }
+.head-row .title { min-width: 0; overflow-wrap: anywhere; }
+.history button::after { border: 0; }
+.history .add, .history .turn, .history .view-photo { color: #126c60; border-radius: 20rpx; background: #e3f2ed; padding: 20rpx 24rpx; line-height: 1.4; font-size: 30rpx; margin: 0; }
+.history .add { background: #126c60; color: white; }
+.range { margin: 32rpx 0 24rpx; border-radius: 22rpx; background: #e5ede9; padding: 8rpx; }
+.history .segment { flex: 1; color: #4c655d; border-radius: 16rpx; background: transparent; padding: 20rpx 0; font-size: 30rpx; line-height: 1.45; }
+.history .active { color: #126c60; font-weight: 600; background: #fff; box-shadow: 0 2rpx 10rpx #2b4f4310; }
+.filters { flex-wrap: wrap; gap: 14rpx; margin-bottom: 24rpx; }
+.history .filter { display: flex; align-items: center; justify-content: center; flex: 0 0 calc((100% - 28rpx) / 3); box-sizing: border-box; border: 2rpx solid #e4ece7; border-radius: 22rpx; background: white; color: #37564e; margin: 0; padding: 18rpx 2rpx; font-size: 30rpx; line-height: 1.5; }
+.history .selected { color: #126c60; font-weight: 600; border-color: #126c60; background: #e4f4ed; }
+.filter image, .record-head image { width: 38rpx; height: 38rpx; margin-right: 10rpx; }
+.empty { text-align: center; color: #60756f; font-size: 32rpx; line-height: 1.6; padding: 56rpx 32rpx; }
+.empty .secondary { margin-top: 32rpx; }
+.metric { font-size: 30rpx; margin-bottom: 18rpx; }
+.metric-picker { padding: 20rpx; background: #e3f2ed; color: #126c60; border-radius: 18rpx; font-size: 30rpx; }
+.report { padding: 32rpx; margin: 0; }
+.heading { font-size: 36rpx; font-weight: 600; line-height: 1.5; }
+.small, .summary-label, .legend, .when, .date { font-size: 28rpx; color: #60756f; font-weight: 400; }
+.report .small { margin-top: 8rpx; }
+.summary-row { align-items: flex-start; margin-top: 22rpx; line-height: 1.5; }
+.summary-label { flex: 0 0 162rpx; }
+.summary-value { flex: 1; min-width: 0; font-size: 30rpx; overflow-wrap: anywhere; }
+.legend { margin-top: 24rpx; }
+.dot, .bar { border-radius: 20rpx; background: #167b6a; }
+.dot { width: 18rpx; height: 18rpx; margin-right: 12rpx; }
+.legend .low { margin-left: 32rpx; }
+.low { background: #e29c48; }
+.bar-row { gap: 16rpx; margin-top: 20rpx; }
+.when { flex: 0 0 246rpx; font-size: 26rpx; }
+.bars { flex: 1; }
+.bar { height: 16rpx; }
+.bar + .bar { margin-top: 6rpx; }
+.number { font-size: 28rpx; flex: 0 0 112rpx; text-align: right; font-weight: 600; }
+.list-label { padding-top: 36rpx; }
+.group { margin-top: 24rpx; }
+.date { margin: 0 0 12rpx 4rpx; }
+.day { padding: 0 32rpx; margin: 0; }
+.record { padding: 14rpx 0 28rpx; overflow-wrap: anywhere; }
+.record + .record { border-top: 2rpx solid #e8efea; }
+.record-head { font-size: 30rpx; font-weight: 600; min-height: 84rpx; }
+.record-head .small { margin-left: 20rpx; }
+.history .remove { color: #9f463f; background: transparent; font-size: 28rpx; font-weight: 400; padding: 22rpx 0 22rpx 26rpx; margin: 0 0 0 auto; line-height: 1.4; }
+.value { font-size: 36rpx; font-weight: 600; line-height: 1.5; }
+.detail { white-space: pre-wrap; margin-top: 12rpx; font-size: 30rpx; color: #50675f; line-height: 1.6; }
+.history .view-photo { margin: 18rpx 0 0; }
+.pagination { margin: 28rpx 0; }
+.turn[disabled] { opacity: 0.5; }
+.large .heading, .large .value { font-size: 42rpx; }
+.large .segment, .large .add, .large .filter, .large .record-head, .large .empty, .large .detail, .large .summary-value, .large .metric-picker, .large .view-photo, .large .turn { font-size: 36rpx; }
+.large .small, .large .remove, .large .summary-label, .large .legend, .large .when, .large .date, .large .number, .large .metric { font-size: 32rpx; }
+.large .summary-label { flex-basis: 168rpx; }
+.large .when { flex-basis: 212rpx; }
+.large .number { flex-basis: 140rpx; }

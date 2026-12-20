@@ -1,0 +1,7 @@
+.nav { display:flex; position:fixed; z-index:20; bottom:0; right:0; left:0; background:#fff; border-top:1rpx solid #dbe6df; padding:8rpx 16rpx calc(8rpx + env(safe-area-inset-bottom)); }
+.nav-item { flex:1; margin:0; padding:10rpx 0; line-height:1.4; font-size:25rpx; font-weight:500; text-align:center; color:#667a74; background:transparent; }
+.nav-item::after { border:0; }
+.big .nav-item { font-size:33rpx; }
+.nav-icon { width:46rpx; height:46rpx; display:block; margin:0 auto 5rpx; }
+.big .nav-icon { width:54rpx; height:54rpx; }
+.selected { color:#126c60; font-weight:bold; }

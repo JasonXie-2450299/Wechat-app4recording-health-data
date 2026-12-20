@@ -1,0 +1,66 @@
+.care-panel, .care-code-panel { margin: 24rpx 0 0; }
+.care-row, .care-lookup, .care-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.care-heading { font-size: 34rpx; font-weight: 650; margin: 44rpx 0 18rpx; }
+.care-name { color: #183832; font-size: 34rpx; font-weight: 600; overflow-wrap: anywhere; }
+.care-note, .care-hint, .care-inverse, .care-alert {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  line-height: 1.55;
+  color: #60756f;
+  word-break: break-all;
+}
+.care-alert { color: #93500f; }
+.care-hint { margin-bottom: 24rpx; }
+.care-code-panel {
+  background: #126c60;
+  border-radius: 32rpx;
+  color: #fff;
+  padding: 30rpx 34rpx;
+  font-size: 30rpx;
+}
+.care-code { font-size: 56rpx; letter-spacing: 6rpx; font-weight: 600; line-height: 1.5; }
+.care-inverse { color: #d9f5e9; }
+button.care-copy, button.care-remove {
+  font-size: 30rpx;
+  line-height: 88rpx;
+  min-height: 88rpx;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  width: auto;
+  color: #60756f;
+  font-weight: 500;
+  background: transparent;
+}
+button.care-copy::after, button.care-remove::after { border: none; }
+button.care-copy { color: #126c60; background: #e8f7ed; padding: 0 30rpx; border-radius: 20rpx; }
+.care-row switch { flex: none; }
+.care-lookup, .care-actions, button.care-withdraw { margin-top: 24rpx; }
+.care-actions button { flex: 1; width: auto; margin: 0; min-width: 0; padding-left: 8rpx; padding-right: 8rpx; }
+.care-input {
+  flex: 1;
+  min-width: 0;
+  height: 94rpx;
+  border-radius: 18rpx;
+  padding: 0 18rpx;
+  border: 2rpx solid #cbdcd4;
+  background: #f8fbfa;
+  font-size: 32rpx;
+}
+.care-search { background: #fff; }
+button.care-find { width: auto; margin: 0; padding: 0 32rpx; flex: none; }
+.care-preview { padding-top: 28rpx; margin-top: 28rpx; border-top: 2rpx solid #e1ece6; }
+.care-disclosure { margin: 20rpx 0; font-size: 29rpx; line-height: 1.65; }
+.care-empty { text-align: center; margin: 46rpx 0; }
+.large .care-heading, .large .care-name { font-size: 42rpx; }
+.large .care-note, .large .care-alert, .large .care-inverse, .large .care-hint, .large .care-disclosure,
+.large button.care-copy, .large button.care-remove, .large .care-code-panel { font-size: 36rpx; }
+.large .care-input { font-size: 38rpx; height: 108rpx; }
+.large .care-code { font-size: 62rpx; }
+.large .care-lookup { flex-direction: column; align-items: stretch; }
+.large .care-lookup .care-input { flex: none; }

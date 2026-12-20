@@ -1,0 +1,4 @@
+.privacy { line-height:1.8; overflow-wrap:anywhere; padding-bottom:80rpx; }
+.heading { font-weight:650; font-size:35rpx; margin:32rpx 0 8rpx; }
+.privacy .card { margin:28rpx 0; color:#155e54; }
+.large .heading { font-size:42rpx; }

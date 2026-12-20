@@ -1,0 +1,43 @@
+.record-entry { padding-bottom: calc(64rpx + env(safe-area-inset-bottom)); }
+.head-row, .input-box, .choices, .photo-row, .dose-row, .time-row { display: flex; align-items: center; }
+.head-row { margin: 8rpx 0 32rpx; }
+.entry-icon { display: flex; align-items: center; justify-content: center; width: 84rpx; height: 84rpx; margin-right: 20rpx; border-radius: 28rpx; }
+.entry-icon image { width: 52rpx; height: 52rpx; }
+.pressure { background: #def2ea; }
+.glucose { background: #e4effe; }
+.lipid { background: #eee9fb; }
+.medicine { background: #fff0d8; }
+.symptom { background: #fce7e4; }
+.record-entry button::after { border: 0; }
+.record-entry .bare { color: #126c60; font-size: 30rpx; line-height: 1.45; padding: 20rpx 0 20rpx 16rpx; background: transparent; margin: 0 0 0 auto; }
+.entry-card { padding: 32rpx; margin: 0 0 24rpx; }
+.section + .section, .reading + .reading, .section + .reading, .input-box + .section, .time-row + .section, .choices + .section { margin-top: 32rpx; }
+.caption { font-size: 32rpx; line-height: 1.45; font-weight: 600; margin-bottom: 16rpx; }
+.hint { line-height: 1.5; margin-bottom: 20rpx; }
+.abbr, .unit { font-size: 28rpx; color: #60756f; font-weight: 400; }
+.input-box, .picker-cell, .record-entry textarea { background: #f4f7f5; border-radius: 20rpx; padding: 0 24rpx; box-sizing: border-box; border: 2rpx solid #e6eeea; }
+.input-box input { font-weight: 600; height: 96rpx; min-width: 0; flex: 1; font-size: 40rpx; }
+.unit { margin-left: 12rpx; }
+.example { font-size: 30rpx; color: #657b75; font-weight: 400; }
+.record-entry textarea { font-size: 32rpx; padding: 18rpx 24rpx; height: 178rpx; width: 100%; margin-bottom: 16rpx; line-height: 1.55; }
+.choices { flex-wrap: wrap; gap: 12rpx; }
+.record-entry .chip { margin: 0; flex: 1; padding: 22rpx 2rpx; border-radius: 18rpx; line-height: 1.4; font-size: 30rpx; color: #355951; background: #edf3f0; }
+.symptom-options .chip { flex: 0 0 calc((100% - 24rpx) / 3); }
+.record-entry .chosen { background: #126c60; color: white; font-weight: 600; }
+.record-entry .upload { width: 100%; padding: 40rpx 12rpx; border: 2rpx dashed #8cbdb2; background: #f0f9f5; font-size: 32rpx; line-height: 1.4; color: #126c60; margin-bottom: 20rpx; border-radius: 20rpx; }
+.photo-row { margin-bottom: 20rpx; }
+.photo-row image { width: 140rpx; height: 140rpx; border-radius: 18rpx; }
+.record-entry .remove { color: #a8463d; }
+.dose-row, .time-row { gap: 16rpx; }
+.dose-row .input-box { flex: 1; min-width: 0; }
+.dose-row picker { width: 30%; }
+.time-row picker:first-child { flex: 1.55; }
+.time-row picker:last-child { flex: 1; }
+.picker-cell { font-size: 32rpx; text-align: center; color: #126c60; font-weight: 600; padding: 0 8rpx; line-height: 96rpx; }
+.record-entry .save { margin-top: 32rpx; }
+.large .caption, .large .upload, .large textarea, .large .picker-cell, .large .chip { font-size: 38rpx; }
+.large .bare, .large .unit, .large .abbr, .large .example, .large .hint { font-size: 34rpx; }
+.large .input-box input { height: 112rpx; font-size: 46rpx; }
+.large .picker-cell { line-height: 112rpx; }
+.large .entry-card { padding: 26rpx; }
+.large .chip { flex: 0 0 calc((100% - 12rpx) / 2); }

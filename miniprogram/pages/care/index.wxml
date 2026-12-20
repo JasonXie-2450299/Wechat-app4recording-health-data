@@ -1,0 +1,92 @@
+<view class="page {{large ? 'large' : ''}}">
+  <view wx:if="{{loading}}" class="care-empty muted">正在更新医患联系…</view>
+  <view wx:elif="{{error}}" class="card">
+    <view class="care-hint">{{error}}</view>
+    <button class="secondary" bindtap="reload">重试</button>
+  </view>
+  <block wx:elif="{{user}}">
+    <block wx:if="{{doctor}}">
+      <view class="title">{{user.name}}</view>
+      <view class="subtitle">{{user.clinic}}</view>
+      <view wx:if="{{!user.verified}}" class="card care-panel">
+        <view class="care-name">请先完成医生身份核验</view>
+        <view class="care-note">请在「我的」查看核验方式和医生码。核验通过后，患者可申请绑定您。</view>
+      </view>
+      <block wx:else>
+        <view class="care-code-panel">
+          <view class="care-row">
+            <view>
+              <view>我的医生码</view>
+              <view class="care-code">{{user.code}}</view>
+            </view>
+            <button class="care-copy" bindtap="copyCode">复制</button>
+          </view>
+          <view class="care-inverse">请把医生码单独发给要绑定的患者。</view>
+        </view>
+        <view class="card care-panel">
+          <view class="care-row">
+            <view class="care-name">允许在线提问</view>
+            <switch checked="{{user.qaEnabled}}" disabled="{{!!busy}}" color="#126c60" aria-label="允许在线提问" bindchange="toggleQa" />
+          </view>
+          <view class="care-note">{{user.qaEnabled ? '所有已绑定患者都可以向您提问。' : '已暂停新提问，仍可回复之前的问题。'}}</view>
+        </view>
+      </block>
+    </block>
+    <block wx:else>
+      <view class="title">我的医生</view>
+      <view class="subtitle">绑定后，医生可在就诊前查看您的记录。</view>
+      <view class="card care-panel">
+        <view class="care-name">添加医生</view>
+        <view class="care-lookup">
+          <input class="care-input" type="number" value="{{code}}" maxlength="6" disabled="{{!!busy}}" placeholder="输入六位医生码" aria-label="医生码" bindinput="onCode" confirm-type="search" bindconfirm="findDoctor" />
+          <button class="primary care-find" disabled="{{!!busy}}" loading="{{busy === 'lookup'}}" bindtap="findDoctor">查找</button>
+        </view>
+        <view class="care-note" wx:if="{{!candidate}}">{{demo ? '演示医生码 123456 或 654321' : '请向就诊医生本人索取医生码。'}}</view>
+        <view class="care-preview" wx:else>
+          <view class="care-name">{{candidate.name}}</view>
+          <view class="care-note">{{candidate.clinic}}</view>
+          <view class="care-disclosure">请核对医生身份。申请时，医生会看到您的姓名。对方同意后，可查看您的全部历史和新增健康记录，包括用药照片。您可随时解绑，停止共享。</view>
+          <button class="primary" disabled="{{!!busy}}" loading="{{busy === 'apply'}}" bindtap="apply">授权并申请绑定</button>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{pending.length}}">
+      <view class="care-heading">{{doctor ? '待处理申请' : '等待医生确认'}} · {{pending.length}}</view>
+      <view class="card care-panel" wx:for="{{pending}}" wx:key="id">
+        <view class="care-name">{{doctor ? item.patient.name : item.doctor.name}}</view>
+        <view wx:if="{{!doctor}}" class="care-note">{{item.doctor.clinic}}</view>
+        <view class="care-note">申请于 {{item.createdAt}}</view>
+        <view class="care-actions" wx:if="{{doctor}}">
+          <button class="secondary" disabled="{{!!busy}}" data-id="{{item.id}}" data-action="reject" bindtap="changeLink">拒绝</button>
+          <button class="primary" disabled="{{!!busy}}" data-id="{{item.id}}" data-action="approve" bindtap="changeLink">同意绑定</button>
+        </view>
+        <button wx:else class="secondary care-withdraw" disabled="{{!!busy}}" data-id="{{item.id}}" data-action="cancel" bindtap="changeLink">撤回申请</button>
+      </view>
+    </block>
+
+    <block wx:if="{{!doctor || user.verified}}">
+      <view class="care-heading">{{doctor ? '我的患者' : '已绑定医生'}} · {{activeCount}}</view>
+      <input wx:if="{{doctor && activeCount}}" value="{{search}}" bindinput="onSearch" placeholder="按患者姓名查找" aria-label="按患者姓名查找" class="care-input care-search" />
+      <view wx:if="{{!active.length}}" class="care-empty muted">
+        {{activeCount ? '没有找到这位患者' : (doctor ? '暂时没有已绑定的患者' : '暂时没有已绑定的医生')}}
+      </view>
+      <view class="card care-panel" wx:for="{{active}}" wx:key="id">
+        <view class="care-row">
+          <view class="care-name">{{doctor ? item.patient.name : item.doctor.name}}</view>
+          <button class="care-remove" disabled="{{!!busy}}" data-id="{{item.id}}" data-action="unbind" bindtap="changeLink">解除绑定</button>
+        </view>
+        <view class="care-note" wx:if="{{!doctor}}">{{item.doctor.clinic}}</view>
+        <view wx:if="{{doctor && item.unanswered}}" class="care-alert">有 {{item.unanswered}} 个问题待回复</view>
+        <view wx:if="{{!doctor && !item.doctor.qaEnabled}}" class="care-note">医生已暂停接收新提问</view>
+        <view class="care-actions">
+          <button class="primary" wx:if="{{doctor}}" data-id="{{item.id}}" bindtap="showHistory">健康记录</button>
+          <button class="{{doctor || !item.doctor.qaEnabled ? 'secondary' : 'primary'}}" data-id="{{item.id}}" bindtap="showQuestions">
+            {{doctor ? '在线问答' : (item.doctor.qaEnabled ? '在线提问与回复' : '查看问答')}}
+          </button>
+        </view>
+      </view>
+    </block>
+  </block>
+  <bottom-nav current="care" />
+</view>

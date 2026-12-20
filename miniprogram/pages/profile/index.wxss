@@ -1,0 +1,10 @@
+.badge { color:#126c60; font-size:28rpx; margin-bottom:8rpx; }
+.card { margin:30rpx 0; }
+.row { width:100%; font-weight:600; display:flex; align-items:center; justify-content:space-between; font-size:33rpx; text-align:left; }
+.state { color:#126c60; }
+.note { margin-top:14rpx; color:#60756f; font-size:28rpx; overflow-wrap:anywhere; }
+.divide { height:1rpx; background:#e2ebe7; margin:32rpx 0; }
+.leave { margin-top:36rpx; }
+.delete { color:#a84e46; margin:26rpx auto; padding:12rpx 28rpx; }
+.large .row { font-size:40rpx; }
+.large .badge,.large .note { font-size:35rpx; }

@@ -1,0 +1,16 @@
+.vs/
+.tools/
+release-*/
+/心安手记-项目包.zip
+/心安手记-AnyService*.zip
+/心安手记-AnyService微信联调版/
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+*.sqlite*
+*.log
+project.private.config.json
+node_modules/
+backend/var/
+miniprogram/config.local.js

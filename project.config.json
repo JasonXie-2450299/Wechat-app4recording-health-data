@@ -1,0 +1,17 @@
+{
+  "description": "心安手记",
+  "projectname": "xinan-journal",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "appid": "wx54671bb939dd0948",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "compileHotReLoad": true
+  },
+  "packOptions": {
+    "ignore": []
+  }
+}

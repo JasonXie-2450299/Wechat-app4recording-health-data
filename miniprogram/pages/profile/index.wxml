@@ -1,0 +1,23 @@
+<view class="page profile {{large?'large':''}}">
+  <view class="badge">{{user.role==='doctor'?'医生':'患者'}}{{demo?' · 演示账号':''}}</view>
+  <view class="title">{{user.name}}</view>
+  <view class="subtitle" wx:if="{{user.clinic}}">{{user.clinic}}</view>
+  <view class="card" wx:if="{{user.role==='doctor'}}">
+    <view class="row">医生码 {{user.code}}<text class="state">{{user.verified?'已核验':'待核验'}}</text></view>
+    <view wx:if="{{!user.verified}}" class="note">请向运营方出示医生码并线下核实执业身份。核验通过后重新进入「我的患者」。<text wx:if="{{contact}}">联系渠道为 {{contact}}。</text></view>
+    <view wx:else class="note">仅将医生码提供给就诊患者。审核申请时，请与患者核对称呼。</view>
+  </view>
+  <view class="card">
+    <view class="row">大字版<switch color="#126c60" aria-label="大字版" checked="{{large}}" bindchange="resize"/></view>
+    <view class="note">放大文字和操作按钮，方便阅读与记录。</view>
+    <view class="divide"></view>
+    <view class="row">语音输入</view>
+    <view class="note">{{voice?'在记录和问答页点语音输入，核对转写后填入。':'点开文字输入框，使用手机键盘的麦克风说话，再核对文字。'}}</view>
+    <view class="divide"></view>
+    <button class="row" bindtap="help">隐私说明和数据管理 <text>›</text></button>
+  </view>
+  <view class="note" wx:if="{{demo}}">演示版仅使用虚构资料，切换身份后可继续试用。关闭进程后数据会清空。</view>
+  <button class="secondary leave" disabled="{{busy}}" bindtap="leave">{{demo?'切换体验身份':'退出登录'}}</button>
+  <button class="delete" disabled="{{busy}}" bindtap="remove">注销{{demo?'体验':''}}账号</button>
+  <bottom-nav current="profile"/>
+</view>
